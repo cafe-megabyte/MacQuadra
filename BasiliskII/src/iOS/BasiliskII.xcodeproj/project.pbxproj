@@ -137,6 +137,72 @@
 		28E000052F00000000000001 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 28E000042F00000000000001 /* libz.tbd */; };
 		28FA0B771CC829A900481FE8 /* B2Application.mm in Sources */ = {isa = PBXBuildFile; fileRef = 28FA0B761CC829A900481FE8 /* B2Application.mm */; };
 		A91600012F00000000000001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A91600022F00000000000001 /* AppIcon.icon */; };
+		A9170000300C00000000000D /* B2AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F46118CB719600FE7806 /* B2AppDelegate.mm */; };
+		A9170000300C00000000000E /* B2PrivateResources.mm in Sources */ = {isa = PBXBuildFile; fileRef = 28E000022F00000000000001 /* B2PrivateResources.mm */; };
+		A9170000300C00000000000F /* sys_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F56C18CB92DA00FE7806 /* sys_ios.cpp */; };
+		A9170000300C000000000010 /* rsrc_patches.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49318CB72C100FE7806 /* rsrc_patches.cpp */; };
+		A9170000300C000000000011 /* prefs_items.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54018CB870E00FE7806 /* prefs_items.cpp */; };
+		A9170000300C000000000012 /* scsi.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49418CB72C100FE7806 /* scsi.cpp */; };
+		A9170000300C000000000013 /* basilisk_glue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F50F18CB76C000FE7806 /* basilisk_glue.cpp */; };
+		A9170000300C000000000014 /* audio_ios_impl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 28B5C12418D27536006583B9 /* audio_ios_impl.cpp */; };
+		A9170000300C000000000015 /* audio.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48B18CB72C100FE7806 /* audio.cpp */; };
+		A9170000300C000000000016 /* fpu_uae.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F52718CB76F100FE7806 /* fpu_uae.cpp */; };
+		A9170000300C000000000017 /* prefs_ios.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54818CB879400FE7806 /* prefs_ios.mm */; };
+		A9170000300C000000000018 /* serial_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54A18CB879400FE7806 /* serial_ios.cpp */; };
+		A9170000300C000000000019 /* cdrom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48C18CB72C100FE7806 /* cdrom.cpp */; };
+		A9170000300C00000000001A /* serial.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49518CB72C100FE7806 /* serial.cpp */; };
+		A9170000300C00000000001B /* readcpu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F51718CB76C000FE7806 /* readcpu.cpp */; };
+		A9170000300C00000000001C /* ether.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48F18CB72C100FE7806 /* ether.cpp */; };
+		A9170000300C00000000001D /* extfs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49018CB72C100FE7806 /* extfs.cpp */; };
+		A9170000300C00000000001E /* emul_op.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48E18CB72C100FE7806 /* emul_op.cpp */; };
+		A9170000300C00000000001F /* video_blit.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 288C50101B9C6E8B00EA91F3 /* video_blit.cpp */; };
+		A9170000300C000000000020 /* slot_rom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49618CB72C100FE7806 /* slot_rom.cpp */; };
+		A9170000300C000000000021 /* cpuemu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F53A18CB866900FE7806 /* cpuemu.cpp */; };
+		A9170000300C000000000022 /* rom_patches.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49218CB72C100FE7806 /* rom_patches.cpp */; };
+		A9170000300C000000000023 /* B2DiskImageSnapshots.mm in Sources */ = {isa = PBXBuildFile; fileRef = 28CB0BEF3008F9720092596D /* B2DiskImageSnapshots.mm */; };
+		A9170000300C000000000024 /* xpram_ios.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54C18CB879400FE7806 /* xpram_ios.mm */; };
+		A9170000300C000000000025 /* vm_alloc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 288C50131B9C6E8B00EA91F3 /* vm_alloc.cpp */; };
+		A9170000300C000000000026 /* adb.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48A18CB72C100FE7806 /* adb.cpp */; };
+		A9170000300C000000000027 /* extfs_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F55C18CB8E0700FE7806 /* extfs_ios.cpp */; };
+		A9170000300C000000000028 /* sony.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49718CB72C100FE7806 /* sony.cpp */; };
+		A9170000300C000000000029 /* NSUserDefaults+B2Accessors.m in Sources */ = {isa = PBXBuildFile; fileRef = 288C501F1B9CDC7800EA91F3 /* NSUserDefaults+B2Accessors.m */; };
+		A9170000300C00000000002A /* video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49918CB72C100FE7806 /* video.cpp */; };
+		A9170000300C00000000002B /* disk.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48D18CB72C100FE7806 /* disk.cpp */; };
+		A9170000300C00000000002C /* cpustbl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F53B18CB866900FE7806 /* cpustbl.cpp */; };
+		A9170000300C00000000002D /* user_strings_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54B18CB879400FE7806 /* user_strings_ios.cpp */; };
+		A9170000300C00000000002E /* timer_unix.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2822DA6818E6325500EE554D /* timer_unix.cpp */; };
+		A9170000300C00000000002F /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F55718CB89D900FE7806 /* main.cpp */; };
+		A9170000300C000000000030 /* user_strings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F4AC18CB73E800FE7806 /* user_strings.cpp */; };
+		A9170000300C000000000031 /* newcpu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F51418CB76C000FE7806 /* newcpu.cpp */; };
+		A9170000300C000000000032 /* NSString+OSType.m in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37D519A678CE00ADF203 /* NSString+OSType.m */; };
+		A9170000300C000000000033 /* video_ios.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F57118CBDB6400FE7806 /* video_ios.mm */; };
+		A9170000300C000000000034 /* audio_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54418CB879400FE7806 /* audio_ios.cpp */; };
+		A9170000300C000000000035 /* xpram.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49A18CB72C100FE7806 /* xpram.cpp */; };
+		A9170000300C000000000036 /* ether_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54618CB879400FE7806 /* ether_ios.cpp */; };
+		A9170000300C000000000037 /* timer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49818CB72C100FE7806 /* timer.cpp */; };
+		A9170000300C000000000038 /* memory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F51218CB76C000FE7806 /* memory.cpp */; };
+		A9170000300C000000000039 /* ios_main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F55A18CB8C0900FE7806 /* ios_main.mm */; };
+		A9170000300C00000000003A /* cpudefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F53918CB866900FE7806 /* cpudefs.cpp */; };
+		A9170000300C00000000003B /* scsi_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54918CB879400FE7806 /* scsi_ios.cpp */; };
+		A9170000300C00000000003C /* clip_ios.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54518CB879400FE7806 /* clip_ios.mm */; };
+		A9170000300C00000000003D /* macos_util.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F55618CB89D900FE7806 /* macos_util.cpp */; };
+		A9170000300C00000000003E /* B2MacApplication.mm in Sources */ = {isa = PBXBuildFile; fileRef = A9170000300C000000000002 /* B2MacApplication.mm */; };
+		A9170000300C00000000003F /* B2AppDelegate+Mac.mm in Sources */ = {isa = PBXBuildFile; fileRef = A9170000300C000000000004 /* B2AppDelegate+Mac.mm */; };
+		A9170000300C000000000040 /* B2MacKeyboard.mm in Sources */ = {isa = PBXBuildFile; fileRef = A9170000300C000000000006 /* B2MacKeyboard.mm */; };
+		A9170000300C000000000041 /* B2MacScreenView.mm in Sources */ = {isa = PBXBuildFile; fileRef = A9170000300C000000000007 /* B2MacScreenView.mm */; };
+		A9170000300C000000000042 /* B2MacSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9170000300C000000000008 /* B2MacSettings.swift */; };
+		A9170000300C000000000043 /* main_mac.mm in Sources */ = {isa = PBXBuildFile; fileRef = A9170000300C000000000009 /* main_mac.mm */; };
+		A9170000300C000000000044 /* libresolv.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2854D53319AA4822001B7858 /* libresolv.dylib */; };
+		A9170000300C000000000045 /* libslirp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 284E59092744341800E014B9 /* libslirp.a */; };
+		A9170000300C000000000046 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 28E000042F00000000000001 /* libz.tbd */; };
+		A9170000300C000000000047 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2898F58718CCACD500FE7806 /* AudioToolbox.framework */; };
+		A9170000300C000000000048 /* CoreAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2898F58518CCAC6C00FE7806 /* CoreAudio.framework */; };
+		A9170000300C000000000049 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2898F45318CB719600FE7806 /* CoreGraphics.framework */; };
+		A9170000300C00000000004A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2898F45118CB719600FE7806 /* Foundation.framework */; };
+		A9170000300C00000000004B /* ext2type.plist in Resources */ = {isa = PBXBuildFile; fileRef = 28AD37D119A6511700ADF203 /* ext2type.plist */; };
+		A9170000300C00000000004C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 288C50181B9CADF900EA91F3 /* Localizable.strings */; };
+		A9170000300C00000000004D /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A91600022F00000000000001 /* AppIcon.icon */; };
+		A9170000300C00000000004E /* FileSharingIcon.rfork in Resources */ = {isa = PBXBuildFile; fileRef = 2815F18D300E304D0088B7DF /* FileSharingIcon.rfork */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -162,6 +228,27 @@
 			remoteInfo = BasiliskII;
 		};
 		28B5C11F18D24B14006583B9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 28B5C11B18D24B04006583B9;
+			remoteInfo = uae_cpu;
+		};
+		A9170000300C000000000057 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2866A9C4300691D7006D1FF3;
+			remoteInfo = BuildNumberGenerator;
+		};
+		A9170000300C000000000059 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 284E59082744341800E014B9;
+			remoteInfo = slirp;
+		};
+		A9170000300C00000000005B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
 			proxyType = 1;
@@ -417,6 +504,18 @@
 		28FA0B751CC829A900481FE8 /* B2Application.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = B2Application.h; sourceTree = "<group>"; };
 		28FA0B761CC829A900481FE8 /* B2Application.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = B2Application.mm; sourceTree = "<group>"; };
 		A91600022F00000000000001 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		A9170000300C000000000001 /* B2MacApplication.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = B2MacApplication.h; sourceTree = "<group>"; };
+		A9170000300C000000000002 /* B2MacApplication.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = B2MacApplication.mm; sourceTree = "<group>"; };
+		A9170000300C000000000003 /* B2AppDelegate+Mac.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "B2AppDelegate+Mac.h"; sourceTree = "<group>"; };
+		A9170000300C000000000004 /* B2AppDelegate+Mac.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = "B2AppDelegate+Mac.mm"; sourceTree = "<group>"; };
+		A9170000300C000000000005 /* B2MacKeyboard.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = B2MacKeyboard.h; sourceTree = "<group>"; };
+		A9170000300C000000000006 /* B2MacKeyboard.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = B2MacKeyboard.mm; sourceTree = "<group>"; };
+		A9170000300C000000000007 /* B2MacScreenView.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = B2MacScreenView.mm; sourceTree = "<group>"; };
+		A9170000300C000000000008 /* B2MacSettings.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = B2MacSettings.swift; sourceTree = "<group>"; };
+		A9170000300C000000000009 /* main_mac.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = main_mac.mm; sourceTree = "<group>"; };
+		A9170000300C00000000000A /* MacQuadra-Mac-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "MacQuadra-Mac-Bridging-Header.h"; sourceTree = "<group>"; };
+		A9170000300C00000000000B /* MacQuadra-Mac-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "MacQuadra-Mac-Info.plist"; sourceTree = "<group>"; };
+		A9170000300C00000000000C /* MacQuadra.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacQuadra.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -450,6 +549,20 @@
 				2898F47418CB719600FE7806 /* XCTest.framework in Frameworks */,
 				2898F47618CB719700FE7806 /* UIKit.framework in Frameworks */,
 				2898F47518CB719700FE7806 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A9170000300C000000000051 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9170000300C000000000044 /* libresolv.dylib in Frameworks */,
+				A9170000300C000000000045 /* libslirp.a in Frameworks */,
+				A9170000300C000000000046 /* libz.tbd in Frameworks */,
+				A9170000300C000000000047 /* AudioToolbox.framework in Frameworks */,
+				A9170000300C000000000048 /* CoreAudio.framework in Frameworks */,
+				A9170000300C000000000049 /* CoreGraphics.framework in Frameworks */,
+				A9170000300C00000000004A /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -556,6 +669,7 @@
 			isa = PBXGroup;
 			children = (
 				2898F48918CB721300FE7806 /* BasiliskII */,
+				A9170000300C000000000056 /* Mac */,
 				2898F47918CB719700FE7806 /* BasiliskIITests */,
 				2898F45018CB719600FE7806 /* Frameworks */,
 				2898F44F18CB719600FE7806 /* Products */,
@@ -568,6 +682,7 @@
 				2898F44E18CB719600FE7806 /* MacQuadra.app */,
 				2898F47218CB719600FE7806 /* BasiliskIITests.xctest */,
 				284E59092744341800E014B9 /* libslirp.a */,
+				A9170000300C00000000000C /* MacQuadra.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -832,6 +947,24 @@
 			path = slirp;
 			sourceTree = "<group>";
 		};
+		A9170000300C000000000056 /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				A9170000300C000000000001 /* B2MacApplication.h */,
+				A9170000300C000000000002 /* B2MacApplication.mm */,
+				A9170000300C000000000003 /* B2AppDelegate+Mac.h */,
+				A9170000300C000000000004 /* B2AppDelegate+Mac.mm */,
+				A9170000300C000000000005 /* B2MacKeyboard.h */,
+				A9170000300C000000000006 /* B2MacKeyboard.mm */,
+				A9170000300C000000000007 /* B2MacScreenView.mm */,
+				A9170000300C000000000008 /* B2MacSettings.swift */,
+				A9170000300C000000000009 /* main_mac.mm */,
+				A9170000300C00000000000A /* MacQuadra-Mac-Bridging-Header.h */,
+				A9170000300C00000000000B /* MacQuadra-Mac-Info.plist */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXLegacyTarget section */
@@ -869,9 +1002,9 @@
 			productReference = 284E59092744341800E014B9 /* libslirp.a */;
 			productType = "com.apple.product-type.library.static";
 		};
-		2898F44D18CB719600FE7806 /* MacQuadra */ = {
+		2898F44D18CB719600FE7806 /* MacQuadra iOS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 2898F48318CB719700FE7806 /* Build configuration list for PBXNativeTarget "MacQuadra" */;
+			buildConfigurationList = 2898F48318CB719700FE7806 /* Build configuration list for PBXNativeTarget "MacQuadra iOS" */;
 			buildPhases = (
 				2898F44A18CB719600FE7806 /* Sources */,
 				2898F44B18CB719600FE7806 /* Frameworks */,
@@ -884,7 +1017,7 @@
 				284E59262744344F00E014B9 /* PBXTargetDependency */,
 				28B5C12018D24B14006583B9 /* PBXTargetDependency */,
 			);
-			name = MacQuadra;
+			name = "MacQuadra iOS";
 			productName = BasiliskII;
 			productReference = 2898F44E18CB719600FE7806 /* MacQuadra.app */;
 			productType = "com.apple.product-type.application";
@@ -906,6 +1039,26 @@
 			productName = BasiliskIITests;
 			productReference = 2898F47218CB719600FE7806 /* BasiliskIITests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A9170000300C00000000004F /* MacQuadra Mac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A9170000300C000000000053 /* Build configuration list for PBXNativeTarget "MacQuadra Mac" */;
+			buildPhases = (
+				A9170000300C000000000050 /* Sources */,
+				A9170000300C000000000051 /* Frameworks */,
+				A9170000300C000000000052 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A9170000300C000000000058 /* PBXTargetDependency */,
+				A9170000300C00000000005A /* PBXTargetDependency */,
+				A9170000300C00000000005C /* PBXTargetDependency */,
+			);
+			name = "MacQuadra Mac";
+			productName = "MacQuadra Mac";
+			productReference = A9170000300C00000000000C /* MacQuadra.app */;
+			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
@@ -955,7 +1108,8 @@
 			projectRoot = "";
 			targets = (
 				2866A9C4300691D7006D1FF3 /* BuildNumberGenerator */,
-				2898F44D18CB719600FE7806 /* MacQuadra */,
+				2898F44D18CB719600FE7806 /* MacQuadra iOS */,
+				A9170000300C00000000004F /* MacQuadra Mac */,
 				2898F47118CB719600FE7806 /* BasiliskIITests */,
 				28B5C11B18D24B04006583B9 /* uae_cpu */,
 				284E59082744341800E014B9 /* slirp */,
@@ -986,6 +1140,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				2898F47E18CB719700FE7806 /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A9170000300C000000000052 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9170000300C00000000004B /* ext2type.plist in Resources */,
+				A9170000300C00000000004C /* Localizable.strings in Resources */,
+				A9170000300C00000000004D /* AppIcon.icon in Resources */,
+				A9170000300C00000000004E /* FileSharingIcon.rfork in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1126,6 +1291,68 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A9170000300C000000000050 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9170000300C00000000000D /* B2AppDelegate.mm in Sources */,
+				A9170000300C00000000000E /* B2PrivateResources.mm in Sources */,
+				A9170000300C00000000000F /* sys_ios.cpp in Sources */,
+				A9170000300C000000000010 /* rsrc_patches.cpp in Sources */,
+				A9170000300C000000000011 /* prefs_items.cpp in Sources */,
+				A9170000300C000000000012 /* scsi.cpp in Sources */,
+				A9170000300C000000000013 /* basilisk_glue.cpp in Sources */,
+				A9170000300C000000000014 /* audio_ios_impl.cpp in Sources */,
+				A9170000300C000000000015 /* audio.cpp in Sources */,
+				A9170000300C000000000016 /* fpu_uae.cpp in Sources */,
+				A9170000300C000000000017 /* prefs_ios.mm in Sources */,
+				A9170000300C000000000018 /* serial_ios.cpp in Sources */,
+				A9170000300C000000000019 /* cdrom.cpp in Sources */,
+				A9170000300C00000000001A /* serial.cpp in Sources */,
+				A9170000300C00000000001B /* readcpu.cpp in Sources */,
+				A9170000300C00000000001C /* ether.cpp in Sources */,
+				A9170000300C00000000001D /* extfs.cpp in Sources */,
+				A9170000300C00000000001E /* emul_op.cpp in Sources */,
+				A9170000300C00000000001F /* video_blit.cpp in Sources */,
+				A9170000300C000000000020 /* slot_rom.cpp in Sources */,
+				A9170000300C000000000021 /* cpuemu.cpp in Sources */,
+				A9170000300C000000000022 /* rom_patches.cpp in Sources */,
+				A9170000300C000000000023 /* B2DiskImageSnapshots.mm in Sources */,
+				A9170000300C000000000024 /* xpram_ios.mm in Sources */,
+				A9170000300C000000000025 /* vm_alloc.cpp in Sources */,
+				A9170000300C000000000026 /* adb.cpp in Sources */,
+				A9170000300C000000000027 /* extfs_ios.cpp in Sources */,
+				A9170000300C000000000028 /* sony.cpp in Sources */,
+				A9170000300C000000000029 /* NSUserDefaults+B2Accessors.m in Sources */,
+				A9170000300C00000000002A /* video.cpp in Sources */,
+				A9170000300C00000000002B /* disk.cpp in Sources */,
+				A9170000300C00000000002C /* cpustbl.cpp in Sources */,
+				A9170000300C00000000002D /* user_strings_ios.cpp in Sources */,
+				A9170000300C00000000002E /* timer_unix.cpp in Sources */,
+				A9170000300C00000000002F /* main.cpp in Sources */,
+				A9170000300C000000000030 /* user_strings.cpp in Sources */,
+				A9170000300C000000000031 /* newcpu.cpp in Sources */,
+				A9170000300C000000000032 /* NSString+OSType.m in Sources */,
+				A9170000300C000000000033 /* video_ios.mm in Sources */,
+				A9170000300C000000000034 /* audio_ios.cpp in Sources */,
+				A9170000300C000000000035 /* xpram.cpp in Sources */,
+				A9170000300C000000000036 /* ether_ios.cpp in Sources */,
+				A9170000300C000000000037 /* timer.cpp in Sources */,
+				A9170000300C000000000038 /* memory.cpp in Sources */,
+				A9170000300C000000000039 /* ios_main.mm in Sources */,
+				A9170000300C00000000003A /* cpudefs.cpp in Sources */,
+				A9170000300C00000000003B /* scsi_ios.cpp in Sources */,
+				A9170000300C00000000003C /* clip_ios.mm in Sources */,
+				A9170000300C00000000003D /* macos_util.cpp in Sources */,
+				A9170000300C00000000003E /* B2MacApplication.mm in Sources */,
+				A9170000300C00000000003F /* B2AppDelegate+Mac.mm in Sources */,
+				A9170000300C000000000040 /* B2MacKeyboard.mm in Sources */,
+				A9170000300C000000000041 /* B2MacScreenView.mm in Sources */,
+				A9170000300C000000000042 /* B2MacSettings.swift in Sources */,
+				A9170000300C000000000043 /* main_mac.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -1141,13 +1368,28 @@
 		};
 		2898F47818CB719700FE7806 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 2898F44D18CB719600FE7806 /* MacQuadra */;
+			target = 2898F44D18CB719600FE7806 /* MacQuadra iOS */;
 			targetProxy = 2898F47718CB719700FE7806 /* PBXContainerItemProxy */;
 		};
 		28B5C12018D24B14006583B9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 28B5C11B18D24B04006583B9 /* uae_cpu */;
 			targetProxy = 28B5C11F18D24B14006583B9 /* PBXContainerItemProxy */;
+		};
+		A9170000300C000000000058 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2866A9C4300691D7006D1FF3 /* BuildNumberGenerator */;
+			targetProxy = A9170000300C000000000057 /* PBXContainerItemProxy */;
+		};
+		A9170000300C00000000005A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 284E59082744341800E014B9 /* slirp */;
+			targetProxy = A9170000300C000000000059 /* PBXContainerItemProxy */;
+		};
+		A9170000300C00000000005C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 28B5C11B18D24B04006583B9 /* uae_cpu */;
+			targetProxy = A9170000300C00000000005B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1201,6 +1443,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/../slirp";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1208,7 +1451,10 @@
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				"VALID_ARCHS[sdk=macosx*]" = "arm64 x86_64";
 			};
 			name = Debug;
 		};
@@ -1232,6 +1478,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/../slirp";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1239,7 +1486,10 @@
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				"VALID_ARCHS[sdk=macosx*]" = "arm64 x86_64";
 			};
 			name = Release;
 		};
@@ -1409,7 +1659,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_CFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskII";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = MacQuadra;
 				PROVISIONING_PROFILE = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "BasiliskII/BasiliskII-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1449,7 +1699,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_CFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskII";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = MacQuadra;
 				PROVISIONING_PROFILE = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "BasiliskII/BasiliskII-Bridging-Header.h";
 				SWIFT_VERSION = 6.0;
@@ -1538,6 +1788,97 @@
 			};
 			name = Release;
 		};
+		A9170000300C000000000054 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREFIX_HEADER = "BasiliskII/BasiliskII-Prefix.pch";
+				GCC_STRICT_ALIASING = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)",
+					"$(SRCROOT)/BasiliskII",
+					"$(SRCROOT)/Mac",
+					"$(SRCROOT)/../include",
+					"$(SRCROOT)/../uae_cpu",
+					"$(SRCROOT)/../slirp",
+				);
+				INFOPLIST_FILE = "Mac/MacQuadra-Mac-Info.plist";
+				INFOPLIST_PREFIX_HEADER = "$(PROJECT_DIR)/BuildSupport/BuildNumber.h";
+				INFOPLIST_PREPROCESS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskII.mac";
+				PRODUCT_MODULE_NAME = MacQuadra;
+				PRODUCT_NAME = MacQuadra;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "Mac/MacQuadra-Mac-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				VALID_ARCHS = "arm64 x86_64";
+			};
+			name = Debug;
+		};
+		A9170000300C000000000055 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREFIX_HEADER = "BasiliskII/BasiliskII-Prefix.pch";
+				GCC_STRICT_ALIASING = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)",
+					"$(SRCROOT)/BasiliskII",
+					"$(SRCROOT)/Mac",
+					"$(SRCROOT)/../include",
+					"$(SRCROOT)/../uae_cpu",
+					"$(SRCROOT)/../slirp",
+				);
+				INFOPLIST_FILE = "Mac/MacQuadra-Mac-Info.plist";
+				INFOPLIST_PREFIX_HEADER = "$(PROJECT_DIR)/BuildSupport/BuildNumber.h";
+				INFOPLIST_PREPROCESS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskII.mac";
+				PRODUCT_MODULE_NAME = MacQuadra;
+				PRODUCT_NAME = MacQuadra;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "Mac/MacQuadra-Mac-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				VALID_ARCHS = "arm64 x86_64";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1568,7 +1909,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		2898F48318CB719700FE7806 /* Build configuration list for PBXNativeTarget "MacQuadra" */ = {
+		2898F48318CB719700FE7806 /* Build configuration list for PBXNativeTarget "MacQuadra iOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				2898F48418CB719700FE7806 /* Debug */,
@@ -1591,6 +1932,15 @@
 			buildConfigurations = (
 				28B5C11D18D24B05006583B9 /* Debug */,
 				28B5C11E18D24B05006583B9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A9170000300C000000000053 /* Build configuration list for PBXNativeTarget "MacQuadra Mac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A9170000300C000000000054 /* Debug */,
+				A9170000300C000000000055 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

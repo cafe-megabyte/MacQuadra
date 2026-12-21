@@ -18,7 +18,14 @@
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+#import <TargetConditionals.h>
+#if TARGET_OS_OSX
+#import <Cocoa/Cocoa.h>
+typedef NSPasteboard HostPasteboard;
+#else
 #import <MobileCoreServices/MobileCoreServices.h>
+typedef UIPasteboard HostPasteboard;
+#endif
 
 #include "sysdeps.h"
 
@@ -28,9 +35,11 @@
 #include "emul_op.h"
 #include "rom_patches.h"
 
+#if !TARGET_OS_OSX	// clashes with the Carbon headers behind Cocoa.h
 #define noErr basilisk_noErr
 #include "macos_util.h"
 #undef noErr
+#endif
 
 #undef DEBUG
 #define DEBUG 0
@@ -40,7 +49,26 @@ static bool in_getscrap = false;
 // Only import host text when the host pasteboard changed; ZeroScrap would otherwise discard non-text Mac scrap flavors.
 static NSInteger last_host_pasteboard_change_count = -1;
 
-static void MarkHostPasteboardSeen(UIPasteboard *pasteboard)
+static NSString *HostPasteboardString(HostPasteboard *pasteboard)
+{
+#if TARGET_OS_OSX
+    return [pasteboard stringForType:NSPasteboardTypeString];
+#else
+    return pasteboard.string;
+#endif
+}
+
+static void SetHostPasteboardString(HostPasteboard *pasteboard, NSString *string)
+{
+#if TARGET_OS_OSX
+    [pasteboard clearContents];
+    [pasteboard setString:string ?: @"" forType:NSPasteboardTypeString];
+#else
+    pasteboard.string = string;
+#endif
+}
+
+static void MarkHostPasteboardSeen(HostPasteboard *pasteboard)
 {
     last_host_pasteboard_change_count = pasteboard.changeCount;
 }
@@ -69,10 +97,16 @@ void ClipExit(void)
 
 void GetScrap(void **handle, uint32 type, int32 offset)
 {
-    UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
+    HostPasteboard *pasteboard = [HostPasteboard generalPasteboard];
     
-    if (type == 'TEXT' && pasteboard.string != nil && pasteboard.changeCount != last_host_pasteboard_change_count) {
-        NSData *data = [[pasteboard.string stringByReplacingOccurrencesOfString:@"\n" withString:@"\r"] dataUsingEncoding:NSMacOSRomanStringEncoding allowLossyConversion:YES];
+    // Compare the change count first: reading the contents may trigger the system's paste notice.
+    if (type != 'TEXT' || pasteboard.changeCount == last_host_pasteboard_change_count) {
+        return;
+    }
+
+    NSString *hostString = HostPasteboardString(pasteboard);
+    if (hostString != nil) {
+        NSData *data = [[hostString stringByReplacingOccurrencesOfString:@"\n" withString:@"\r"] dataUsingEncoding:NSMacOSRomanStringEncoding allowLossyConversion:YES];
         // Allocate space for new scrap in MacOS side
         M68kRegisters r;
         r.d[0] = (uint32)data.length;
@@ -124,7 +158,7 @@ void GetScrap(void **handle, uint32 type, int32 offset)
 
 void ZeroScrap()
 {
-    MarkHostPasteboardSeen([UIPasteboard generalPasteboard]);
+    MarkHostPasteboardSeen([HostPasteboard generalPasteboard]);
 }
 
 /*
@@ -135,10 +169,10 @@ void PutScrap(uint32 type, void *scrap, int32 length)
 {
     if (in_getscrap) return;
     
-    UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
+    HostPasteboard *pasteboard = [HostPasteboard generalPasteboard];
     
     if (type == 'TEXT') {
-        pasteboard.string = [[[NSString alloc] initWithBytes:scrap length:length encoding:NSMacOSRomanStringEncoding] stringByReplacingOccurrencesOfString:@"\r" withString:@"\n"];
+        SetHostPasteboardString(pasteboard, [[[NSString alloc] initWithBytes:scrap length:length encoding:NSMacOSRomanStringEncoding] stringByReplacingOccurrencesOfString:@"\r" withString:@"\n"]);
     }
     
     MarkHostPasteboardSeen(pasteboard);

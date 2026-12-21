@@ -1,6 +1,6 @@
 # MacQuadra 
 
-MacQuadra is an iOS-focused fork of Basilisk II, tuned for running classic 68k Macintosh software on iPhone and iPad.
+MacQuadra is an iOS-focused fork of Basilisk II, tuned for running classic 68k Macintosh software on iPhone and iPad. It also has a native Mac app.
 
 The repository still contains the original Basilisk II and SheepShaver source trees, but the active work in this fork is the iOS Basilisk II app in:
 ```text
@@ -34,6 +34,15 @@ Code changes are made fully by AI.
 - App Icon for Light and Dark
 - New default settings
 
+### Mac app
+
+The `MacQuadra Mac` target is a native AppKit app that shares the emulator core and most of the platform code with the iOS app.
+
+- **All keyboard input goes to the emulated Mac**, including shortcuts such as Command-Q, Command-W, Command-H or Command-M. To quit, choose *Shut Down* in Mac OS or *Quit MacQuadra* in the menu bar.
+- Combinations of the Fn/Globe key and a letter or digit stay with macOS, for example Fn-F for full screen.
+- Shortcuts that macOS handles itself (Command-Tab, Command-Space, …) can be forwarded too: turn on *Emulator > Send macOS Shortcuts to Mac OS* and allow MacQuadra under *Privacy & Security > Accessibility*.
+- ROM file, disk images, snapshots and the default File Sharing folder are kept in `~/Library/Application Support/MacQuadra`.
+
 ## Legal note
 
 This repository does not include or link to a Macintosh ROM, Mac OS, or any Apple system software.
@@ -44,7 +53,7 @@ To use the emulator you need your own legally obtained Macintosh ROM image and a
 
 - macOS with Xcode
 - An Apple development team for device builds
-- iOS/iPadOS 15.6 or later for the app target
+- iOS/iPadOS 15.6 or later for the iOS app, macOS 13 or later for the Mac app
 - A compatible 68k Macintosh ROM file, usually `.rom`
 - A bootable classic Mac OS disk image, for example `.img`, `.dsk`, `.hd`, or `.disk`
 
@@ -56,9 +65,11 @@ Open the iOS project in Xcode:
 open BasiliskII/src/iOS/BasiliskII.xcodeproj
 ```
 
-Then select the `BasiliskII` scheme and build for an iPhone or iPad device.
+Then select the `MacQuadra iOS` scheme and build for an iPhone or iPad device.
 
 You will probably need to change the signing team and bundle identifier before installing the app on your own device.
+
+For the Mac app, select the `MacQuadra Mac` scheme. It is signed to run locally and needs no development team.
 
 ## Configure private download for supplying ROM and disk image
 For personal builds or private TestFlight distribution, you can configure private ZIP download URLs.

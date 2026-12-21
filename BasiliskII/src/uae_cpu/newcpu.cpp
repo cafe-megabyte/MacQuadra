@@ -44,6 +44,7 @@ B2_mutex *spcflags_lock = NULL;
 #endif
 
 bool quit_program = false;
+static volatile bool stop_requested = false;	// Unwind all nested m68k_execute() calls
 struct flag_struct regflags;
 
 /* Opcode of faulting instruction */
@@ -1106,6 +1107,24 @@ void m68k_emulop_return(void)
 	quit_program = true;
 }
 
+/*
+ *  Stop emulation for good. Unlike quit_program, which nested executions reset,
+ *  the request stays set until m68k_clear_stop_request() so that every nesting
+ *  level returns right away. May be called from any thread; SPCFLAGS_SET() is not
+ *  atomic, so other threads must repeat the call until the emulator has stopped.
+ */
+void m68k_request_stop(void)
+{
+	stop_requested = true;
+	SPCFLAGS_SET( SPCFLAG_BRK );
+	TriggerInterrupt();	// Wake up from STOP and idle wait
+}
+
+void m68k_clear_stop_request(void)
+{
+	stop_requested = false;
+}
+
 void m68k_emulop(uae_u32 opcode)
 {
 	struct M68kRegisters r;
@@ -1269,10 +1288,12 @@ void m68k_execute (void)
 	++m68k_execute_depth;
 #endif
 	for (;;) {
-		if (quit_program)
+		if (quit_program || stop_requested)
 			break;
 		m68k_do_execute();
 	}
+	if (stop_requested)
+		SPCFLAGS_SET( SPCFLAG_BRK );	// Make the outer level return, too
 #if USE_JIT
 	--m68k_execute_depth;
 #endif

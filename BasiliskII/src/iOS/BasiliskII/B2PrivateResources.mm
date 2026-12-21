@@ -291,9 +291,14 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
     return sharedInstance;
 }
 
-- (BOOL)prepareResourcesIfNeededFromViewController:(UIViewController *)viewController completion:(dispatch_block_t)completion
+- (BOOL)prepareResourcesIfNeededFromViewController:(B2PresentationHost *)viewController completion:(dispatch_block_t)completion
 {
-    if (_preparationActive || _busy || viewController.presentedViewController != nil) {
+#if TARGET_OS_OSX
+    BOOL hostIsBusy = viewController.attachedSheet != nil;
+#else
+    BOOL hostIsBusy = viewController.presentedViewController != nil;
+#endif
+    if (_preparationActive || _busy || hostIsBusy) {
         return YES;
     }
     if (_didPrepare) {
@@ -325,7 +330,7 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
     return [self configuredResourceExistsForKind:B2PrivateResourceKindROM] && [self configuredResourceExistsForKind:B2PrivateResourceKindDisk];
 }
 
-- (void)prepareKind:(B2PrivateResourceKind)kind fromViewController:(UIViewController *)viewController completion:(dispatch_block_t)completion
+- (void)prepareKind:(B2PrivateResourceKind)kind fromViewController:(B2PresentationHost *)viewController completion:(dispatch_block_t)completion
 {
     if ([self configureExistingResourceForKind:kind]) {
         if (completion) completion();
@@ -429,17 +434,22 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
     }
 }
 
-- (void)showMissingURLAlertForKind:(B2PrivateResourceKind)kind fromViewController:(UIViewController *)viewController completion:(dispatch_block_t)completion
+- (void)showMissingURLAlertForKind:(B2PrivateResourceKind)kind fromViewController:(B2PresentationHost *)viewController completion:(dispatch_block_t)completion
 {
+#if TARGET_OS_OSX
+    // The settings window opens next and lets the user choose the file.
+    if (completion) completion();
+#else
     NSString *message = LX(@"privateResources.missingURL.message", [self displayNameForKind:kind]);
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:L(@"privateResources.missingURL.title") message:message preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:L(@"misc.ok") style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         if (completion) completion();
     }]];
     [viewController presentViewController:alert animated:YES completion:nil];
+#endif
 }
 
-- (void)downloadKind:(B2PrivateResourceKind)kind urlString:(NSString *)urlString fromViewController:(UIViewController *)viewController completion:(dispatch_block_t)completion
+- (void)downloadKind:(B2PrivateResourceKind)kind urlString:(NSString *)urlString fromViewController:(B2PresentationHost *)viewController completion:(dispatch_block_t)completion
 {
     NSURL *url = [NSURL URLWithString:urlString];
     if (url == nil) {
@@ -450,10 +460,8 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
 
     NSString *fileName = [self downloadFileNameForKind:kind url:url];
     NSString *destinationPath = [[[B2AppDelegate sharedInstance] documentsPath] stringByAppendingPathComponent:fileName];
-    UIAlertController *progress = [UIAlertController alertControllerWithTitle:LX(@"privateResources.progress.title", fileName) message:L(@"privateResources.progress.starting") preferredStyle:UIAlertControllerStyleAlert];
-    [self updateProgressAlert:progress message:L(@"privateResources.progress.starting")];
     _busy = YES;
-    [viewController presentViewController:progress animated:YES completion:^{
+    [self presentProgressForFileName:fileName host:viewController presented:^(void (^update)(NSString *message), void (^dismiss)(dispatch_block_t dismissed)) {
         __block int64_t lastProgressUpdate = 0;
         B2ZipProgressHandler progressHandler = ^(int64_t receivedBytes, int64_t expectedBytes) {
             int64_t now = (int64_t)(CACurrentMediaTime() * 10.0);
@@ -462,7 +470,7 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
             }
             lastProgressUpdate = now;
             dispatch_async(dispatch_get_main_queue(), ^{
-                [self updateProgressAlert:progress message:[self progressMessageWithReceivedBytes:receivedBytes expectedBytes:expectedBytes]];
+                update([self progressMessageWithReceivedBytes:receivedBytes expectedBytes:expectedBytes]);
             });
         };
 
@@ -471,15 +479,60 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
             BOOL success = [[[B2ZipDownload alloc] initWithURL:url destinationPath:destinationPath progressHandler:progressHandler] run:&error];
             dispatch_async(dispatch_get_main_queue(), ^{
                 self->_busy = NO;
-                [progress dismissViewControllerAnimated:YES completion:^{
+                dismiss(^{
                     if (success) {
                         [self configureFileName:fileName forKind:kind];
                     } else {
                         [[B2AppDelegate sharedInstance] showAlertWithTitle:LX(@"privateResources.download.error.title", [self displayNameForKind:kind]) message:error.localizedDescription];
                     }
                     if (completion) completion();
-                }];
+                });
             });
+        });
+    }];
+}
+
+#if TARGET_OS_OSX
+
+- (void)presentProgressForFileName:(NSString *)fileName host:(NSWindow *)window presented:(void (^)(void (^update)(NSString *message), void (^dismiss)(dispatch_block_t dismissed)))presented
+{
+    NSTextField *title = [NSTextField labelWithString:LX(@"privateResources.progress.title", fileName)];
+    title.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
+    NSProgressIndicator *indicator = [NSProgressIndicator new];
+    indicator.indeterminate = YES;
+    [indicator startAnimation:nil];
+    NSTextField *label = [NSTextField wrappingLabelWithString:L(@"privateResources.progress.starting")];
+    label.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.systemFontSize weight:NSFontWeightRegular];
+
+    NSStackView *stack = [NSStackView stackViewWithViews:@[title, indicator, label]];
+    stack.orientation = NSUserInterfaceLayoutOrientationVertical;
+    stack.alignment = NSLayoutAttributeLeading;
+    stack.edgeInsets = NSEdgeInsetsMake(20, 20, 20, 20);
+    [stack.widthAnchor constraintEqualToConstant:360].active = YES;
+    [label.heightAnchor constraintGreaterThanOrEqualToConstant:36].active = YES;
+
+    NSWindow *sheet = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 360, 130) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+    sheet.contentView = stack;
+    [window beginSheet:sheet completionHandler:nil];
+    presented(^(NSString *message) {
+        label.stringValue = message;
+    }, ^(dispatch_block_t dismissed) {
+        [window endSheet:sheet];
+        dismissed();
+    });
+}
+
+#else
+
+- (void)presentProgressForFileName:(NSString *)fileName host:(UIViewController *)viewController presented:(void (^)(void (^update)(NSString *message), void (^dismiss)(dispatch_block_t dismissed)))presented
+{
+    UIAlertController *progress = [UIAlertController alertControllerWithTitle:LX(@"privateResources.progress.title", fileName) message:L(@"privateResources.progress.starting") preferredStyle:UIAlertControllerStyleAlert];
+    [self updateProgressAlert:progress message:L(@"privateResources.progress.starting")];
+    [viewController presentViewController:progress animated:YES completion:^{
+        presented(^(NSString *message) {
+            [self updateProgressAlert:progress message:message];
+        }, ^(dispatch_block_t dismissed) {
+            [progress dismissViewControllerAnimated:YES completion:dismissed];
         });
     }];
 }
@@ -495,6 +548,8 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
     NSAttributedString *attributedMessage = [[NSAttributedString alloc] initWithString:message attributes:attributes];
     [alert setValue:attributedMessage forKey:@"attributedMessage"];
 }
+
+#endif
 
 - (NSString *)progressMessageWithReceivedBytes:(int64_t)receivedBytes expectedBytes:(int64_t)expectedBytes
 {

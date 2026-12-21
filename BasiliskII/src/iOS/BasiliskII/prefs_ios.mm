@@ -25,6 +25,10 @@
 
 #include "prefs.h"
 
+#if TARGET_OS_OSX
+#import <QuartzCore/QuartzCore.h>
+#endif
+
 static NSUserDefaults *defaults = nil;
 static NSMutableDictionary *defaultPrefs = nil;
 static NSMutableDictionary *cachedPrefsStrings = nil;
@@ -61,7 +65,11 @@ void PrefsInit(const char *vmdir, int &argc, char **&argv)
                                                  @"cpu": @4,
                                                  @"fpu": @YES,
                                                  @"ramsize": @(512 * 1024 * 1024),
+#if TARGET_OS_OSX
+                                                 @"videoSize": @"{1024, 768}",
+#else
                                                  @"trackpad": @([UIDevice currentDevice].userInterfaceIdiom != UIUserInterfaceIdiomPad),
+#endif
                                                  @"keyboardLayout": DefaultKeyboardLayoutName(),
                                                  @"videoDepth": @(32),
                                                  @"screenFilter": kCAFilterNearest,

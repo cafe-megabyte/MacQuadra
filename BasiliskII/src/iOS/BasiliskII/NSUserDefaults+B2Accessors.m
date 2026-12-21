@@ -29,9 +29,13 @@
         return nil;
     }
 
+#if TARGET_OS_OSX
+    return nil;
+#else
     preset = [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad ? B2VideoSizePresetStandard : B2VideoSizePresetStandardLandscape;
     [self setObject:preset forKey:B2VideoSizePresetDefaultsKey];
     return preset;
+#endif
 }
 
 @end

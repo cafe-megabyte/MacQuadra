@@ -259,12 +259,18 @@ void QuitEmuNoExit()
 
 void QuitEmulator(void)
 {
+#if TARGET_OS_OSX
+	// Mac OS was shut down. Leave the CPU loop first; the emulator thread then cleans up
+	// and terminates the application through the regular AppKit path.
+	[[B2AppDelegate sharedInstance] stopEmulatorAndTerminateApplication];
+#else
 	QuitEmuNoExit();
     
 	// Stop run loop?
 	//[NSApp terminate: nil];
     
 	exit(0);
+#endif
 }
 
 

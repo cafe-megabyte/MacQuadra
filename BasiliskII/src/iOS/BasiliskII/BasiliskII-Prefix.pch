@@ -18,7 +18,12 @@
 #define LX(format, ...) [NSString stringWithFormat:[[NSBundle mainBundle] localizedStringForKey:format value:@"" table:nil], ##__VA_ARGS__]
 
 #ifdef __OBJC__
-    #import <UIKit/UIKit.h>
+    #import <TargetConditionals.h>
+    #if TARGET_OS_OSX
+        #import <Cocoa/Cocoa.h>
+    #else
+        #import <UIKit/UIKit.h>
+    #endif
     #import <Foundation/Foundation.h>
 
     #import "NSString+OSType.h"

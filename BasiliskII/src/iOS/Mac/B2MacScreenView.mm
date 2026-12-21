@@ -1,0 +1,247 @@
+//
+//  B2MacScreenView.mm
+//  MacQuadra Mac
+//
+
+#import "B2ScreenView.h"
+#import "B2AppDelegate.h"
+#import <QuartzCore/QuartzCore.h>
+
+#include "sysdeps.h"
+#include "adb.h"
+
+#include <deque>
+
+// The ADB emulation only samples the mouse. Mac OS needs up to two ticks (1/60 s) to notice a new
+// pointer location or button state, and "tap to click" presses and releases faster than that.
+static const NSTimeInterval MouseSettleTime = 2.0 / 60.0;
+
+struct B2MouseAction {
+    enum { move, press, release } type;
+    int x, y;       // move
+    int button;     // press, release
+};
+
+B2ScreenView *sharedScreenView = nil;
+NSString * const B2VideoSizePresetDefaultsKey = @"videoSizePreset";
+NSString * const B2VideoSizePresetScreen = @"screen";
+
+@implementation B2ScreenView
+{
+    CALayer *videoLayer;
+    NSTrackingArea *trackingArea;
+    NSCursor *hiddenCursor;
+    std::deque<B2MouseAction> mouseActions;
+    NSTimeInterval nextMouseActionTime, nextMouseButtonTime;
+    BOOL mouseActionsScheduled;
+    int mouseX, mouseY;     // last location sent
+}
+
+- (instancetype)initWithFrame:(NSRect)frame {
+    if ((self = [super initWithFrame:frame])) {
+        sharedScreenView = self;
+        hiddenCursor = [[NSCursor alloc] initWithImage:[[NSImage alloc] initWithSize:NSMakeSize(16, 16)] hotSpot:NSZeroPoint];
+
+        CALayer *rootLayer = [CALayer layer];
+        rootLayer.backgroundColor = NSColor.blackColor.CGColor;
+        videoLayer = [CALayer layer];
+        [rootLayer addSublayer:videoLayer];
+        self.layer = rootLayer;
+        self.wantsLayer = YES;
+
+        [[NSUserDefaults standardUserDefaults] addObserver:self forKeyPath:@"screenFilter" options:0 context:NULL];
+    }
+    return self;
+}
+
+- (void)dealloc {
+    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:@"screenFilter"];
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary<NSKeyValueChangeKey,id> *)change context:(void *)context {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self.needsLayout = YES;
+    });
+}
+
+#pragma mark - Video
+
+- (void)setScreenSize:(CGSize)screenSize {
+    if (![NSThread isMainThread]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.screenSize = screenSize;
+        });
+        return;
+    }
+    if (CGSizeEqualToSize(_screenSize, screenSize)) {
+        return;
+    }
+    // The app delegate observes this property and fits the window.
+    _screenSize = screenSize;
+    self.needsLayout = YES;
+}
+
+- (void)reloadVideoModes {
+}
+
+- (CGSize)videoSizeForPreset:(NSString *)preset {
+    if (![NSThread isMainThread]) {
+        __block CGSize size;
+        dispatch_sync(dispatch_get_main_queue(), ^{
+            size = [self videoSizeForPreset:preset];
+        });
+        return size;
+    }
+
+    // The part of the screen a full screen window can use: without the camera housing.
+    NSScreen *screen = self.window.screen ?: NSScreen.mainScreen;
+    CGFloat height = screen.frame.size.height - screen.safeAreaInsets.top;
+    // Row bytes must be whole numbers even with 1 bit per pixel.
+    return CGSizeMake((int)screen.frame.size.width & ~7, (int)height & ~1);
+}
+
+- (CGRect)videoFrame {
+    CGSize bounds = self.bounds.size;
+    if (_screenSize.width <= 0 || _screenSize.height <= 0 || bounds.width <= 0 || bounds.height <= 0) {
+        return CGRectZero;
+    }
+    CGFloat scale = MIN(bounds.width / _screenSize.width, bounds.height / _screenSize.height);
+    CGSize size = CGSizeMake(round(_screenSize.width * scale), round(_screenSize.height * scale));
+    return CGRectMake(floor((bounds.width - size.width) / 2.0), floor((bounds.height - size.height) / 2.0), size.width, size.height);
+}
+
+- (void)layout {
+    [super layout];
+    CGRect videoFrame = [self videoFrame];
+    CGFloat backingScale = self.window.backingScaleFactor ?: 1.0;
+    CGFloat pixelScale = _screenSize.width > 0 ? videoFrame.size.width * backingScale / _screenSize.width : 1.0;
+    NSString *filter = [[NSUserDefaults standardUserDefaults] stringForKey:@"screenFilter"] ?: kCAFilterNearest;
+    if (floor(pixelScale) == pixelScale) {
+        filter = kCAFilterNearest;
+    }
+
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    videoLayer.frame = videoFrame;
+    videoLayer.magnificationFilter = filter;
+    // nearest neighbour would drop whole lines when shrinking
+    videoLayer.minificationFilter = kCAFilterLinear;
+    [CATransaction commit];
+    [self.window invalidateCursorRectsForView:self];
+}
+
+- (void)viewDidChangeBackingProperties {
+    [super viewDidChangeBackingProperties];
+    self.needsLayout = YES;
+}
+
+- (void)updateImage:(CGImageRef)newImage {
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    videoLayer.contents = (__bridge id)newImage;
+    [CATransaction commit];
+}
+
+#pragma mark - Mouse
+
+- (void)updateTrackingAreas {
+    [super updateTrackingAreas];
+    if (trackingArea == nil) {
+        trackingArea = [[NSTrackingArea alloc] initWithRect:NSZeroRect
+                                                    options:NSTrackingMouseMoved | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect
+                                                      owner:self
+                                                   userInfo:nil];
+        [self addTrackingArea:trackingArea];
+    }
+}
+
+- (void)resetCursorRects {
+    // Mac OS draws its own pointer
+    if ([B2AppDelegate sharedInstance].emulatorRunning) {
+        [self addCursorRect:[self videoFrame] cursor:hiddenCursor];
+    }
+}
+
+- (void)forwardMouseLocation:(NSEvent *)event {
+    CGRect videoFrame = [self videoFrame];
+    if (![B2AppDelegate sharedInstance].emulatorRunning || CGRectIsEmpty(videoFrame)) {
+        return;
+    }
+    NSPoint location = [self convertPoint:event.locationInWindow fromView:nil];
+    CGFloat x = (location.x - videoFrame.origin.x) * _screenSize.width / videoFrame.size.width;
+    CGFloat y = (CGRectGetMaxY(videoFrame) - location.y) * _screenSize.height / videoFrame.size.height;
+    [self addMouseAction:{B2MouseAction::move, (int)MAX(0, MIN(x, _screenSize.width - 1)), (int)MAX(0, MIN(y, _screenSize.height - 1)), 0}];
+}
+
+- (void)forwardMouseButton:(NSEvent *)event down:(BOOL)down {
+    [self forwardMouseLocation:event];
+    // Control-clicks may be delivered as right mouse events but are still button 0 for Mac OS.
+    int button = event.buttonNumber == 1 ? 1 : 0;
+    [self addMouseAction:{down ? B2MouseAction::press : B2MouseAction::release, 0, 0, button}];
+}
+
+- (void)addMouseAction:(B2MouseAction)action {
+    if (action.type == B2MouseAction::move && !mouseActions.empty() && mouseActions.back().type == B2MouseAction::move) {
+        mouseActions.back() = action;
+    } else {
+        mouseActions.push_back(action);
+    }
+    if (!mouseActionsScheduled) {
+        [self performMouseActions];
+    }
+}
+
+// Performs the actions in order, but never faster than Mac OS can follow.
+- (void)performMouseActions {
+    mouseActionsScheduled = NO;
+    if (![B2AppDelegate sharedInstance].emulatorRunning) {
+        mouseActions.clear();
+        return;
+    }
+    while (!mouseActions.empty()) {
+        B2MouseAction action = mouseActions.front();
+        NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+        NSTimeInterval time = action.type == B2MouseAction::move ? nextMouseActionTime : MAX(nextMouseActionTime, nextMouseButtonTime);
+        if (now < time) {
+            mouseActionsScheduled = YES;
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((time - now) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                [self performMouseActions];
+            });
+            return;
+        }
+        mouseActions.pop_front();
+        switch (action.type) {
+            case B2MouseAction::move:
+                ADBSetRelMouseMode(false);
+                if (action.x != mouseX || action.y != mouseY) {
+                    mouseX = action.x;
+                    mouseY = action.y;
+                    nextMouseButtonTime = now + MouseSettleTime;
+                }
+                ADBMouseMoved(action.x, action.y);
+                break;
+            case B2MouseAction::press:
+                ADBMouseDown(action.button);
+                nextMouseActionTime = now + MouseSettleTime;
+                break;
+            case B2MouseAction::release:
+                ADBMouseUp(action.button);
+                nextMouseActionTime = now + MouseSettleTime;
+                break;
+        }
+    }
+}
+
+- (void)mouseMoved:(NSEvent *)event { [self forwardMouseLocation:event]; }
+- (void)mouseDragged:(NSEvent *)event { [self forwardMouseLocation:event]; }
+- (void)rightMouseDragged:(NSEvent *)event { [self forwardMouseLocation:event]; }
+- (void)mouseDown:(NSEvent *)event { [self forwardMouseButton:event down:YES]; }
+- (void)mouseUp:(NSEvent *)event { [self forwardMouseButton:event down:NO]; }
+- (void)rightMouseDown:(NSEvent *)event { [self forwardMouseButton:event down:YES]; }
+- (void)rightMouseUp:(NSEvent *)event { [self forwardMouseButton:event down:NO]; }
+
+- (BOOL)acceptsFirstResponder {
+    return YES;
+}
+
+@end

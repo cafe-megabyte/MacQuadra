@@ -6,9 +6,28 @@
 //  Copyright (c) 2014 namedfork. All rights reserved.
 //
 
+#if TARGET_OS_OSX
+#import <Cocoa/Cocoa.h>
+#else
 #import <UIKit/UIKit.h>
+#endif
 
 NS_ASSUME_NONNULL_BEGIN
+
+#if TARGET_OS_OSX
+
+// Implemented in Mac/B2MacScreenView.mm
+@interface B2ScreenView : NSView
+
+@property (nonatomic, assign) CGSize screenSize;
+
+- (void)reloadVideoModes;
+- (CGSize)videoSizeForPreset:(NSString *)preset;
+- (void)updateImage:(nullable CGImageRef)newImage;
+
+@end
+
+#else
 
 @interface B2ScreenView : UIView
 
@@ -36,11 +55,21 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+#endif
+
 extern B2ScreenView* _Nullable sharedScreenView;
 extern NSString * const B2VideoSizePresetDefaultsKey;
 extern NSString * const B2VideoSizePresetStandard;
 extern NSString * const B2VideoSizePresetLarge;
 extern NSString * const B2VideoSizePresetStandardLandscape;
 extern NSString * const B2VideoSizePresetLargeLandscape;
+
+#if TARGET_OS_OSX
+extern NSString * const B2VideoSizePresetScreen;
+
+static inline CGSize CGSizeFromString(NSString * _Nullable string) {
+    return string ? NSSizeToCGSize(NSSizeFromString((NSString * _Nonnull)string)) : CGSizeZero;
+}
+#endif
 
 NS_ASSUME_NONNULL_END

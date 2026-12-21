@@ -27,9 +27,25 @@ static NSString * const B2DiskImageSnapshotsErrorDomain = @"B2DiskImageSnapshots
 
 + (BOOL)snapshotExistsForVolumePath:(NSString *)volumePath documentsPath:(NSString *)documentsPath
 {
+    if (![self snapshotsSupportedForVolumePath:volumePath documentsPath:documentsPath]) {
+        return NO;
+    }
     NSString *snapshotPath = [self snapshotPathForVolumePath:volumePath documentsPath:documentsPath];
     BOOL isDirectory = NO;
     return [[NSFileManager defaultManager] fileExistsAtPath:snapshotPath isDirectory:&isDirectory] && !isDirectory;
+}
+
+// Snapshots are clones named after the image file. On the Mac, images can be used from any folder or
+// disk, where cloning may be impossible and names may collide, so only images directly inside the
+// data folder are covered.
++ (BOOL)snapshotsSupportedForVolumePath:(NSString *)volumePath documentsPath:(NSString *)documentsPath
+{
+#if TARGET_OS_OSX
+    NSString *path = [self absolutePathForVolumePath:volumePath documentsPath:documentsPath];
+    return [path.stringByDeletingLastPathComponent isEqualToString:documentsPath.stringByStandardizingPath];
+#else
+    return YES;
+#endif
 }
 
 + (void)ensureSnapshotsForConfiguredVolumesInDocumentsPath:(NSString *)documentsPath completion:(B2DiskImageSnapshotCompletion)completion
@@ -72,7 +88,7 @@ static NSString * const B2DiskImageSnapshotsErrorDomain = @"B2DiskImageSnapshots
 + (BOOL)ensureSnapshotForVolumePath:(NSString *)volumePath documentsPath:(NSString *)documentsPath error:(NSError **)error
 {
     NSString *sourcePath = [self absolutePathForVolumePath:volumePath documentsPath:documentsPath];
-    if ([self isPathInSnapshotsDirectory:sourcePath documentsPath:documentsPath]) {
+    if ([self isPathInSnapshotsDirectory:sourcePath documentsPath:documentsPath] || ![self snapshotsSupportedForVolumePath:sourcePath documentsPath:documentsPath]) {
         return YES;
     }
 
@@ -107,7 +123,7 @@ static NSString * const B2DiskImageSnapshotsErrorDomain = @"B2DiskImageSnapshots
     NSString *snapshotPath = [self snapshotPathForVolumePath:destinationPath documentsPath:documentsPath];
     NSFileManager *fileManager = [NSFileManager defaultManager];
     BOOL snapshotIsDirectory = NO;
-    if (![fileManager fileExistsAtPath:snapshotPath isDirectory:&snapshotIsDirectory] || snapshotIsDirectory) {
+    if (![self snapshotsSupportedForVolumePath:destinationPath documentsPath:documentsPath] || ![fileManager fileExistsAtPath:snapshotPath isDirectory:&snapshotIsDirectory] || snapshotIsDirectory) {
         if (error) {
             *error = [self errorWithDescription:L(@"settings.volumes.reset.error.noSnapshot") underlyingError:nil];
         }
