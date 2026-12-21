@@ -222,4 +222,4 @@
 "mac.settings.volumes.new.exists" = "A file with this name already exists.";
 "mac.settings.gfx.size.screen" = "Screen";
 "mac.settings.gfx.size.custom" = "Custom";
-"mac.settings.gfx.size.footer" = "“Screen” uses the size of the current screen at startup and is meant for full screen mode.";
+"mac.settings.gfx.size.footer" = "“Screen” uses the size of the window at every start, or of the whole screen in full screen mode.";

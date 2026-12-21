@@ -35,8 +35,11 @@ API_AVAILABLE(ios(13.0))
 
     UIApplicationShortcutItem *shortcutItem = connectionOptions.shortcutItem;
     if (shortcutItem != nil) {
-        [appDelegate application:UIApplication.sharedApplication performActionForShortcutItem:shortcutItem completionHandler:^(__unused BOOL succeeded) {}];
+        [appDelegate performShortcutItem:shortcutItem];
     }
+
+    // Files that launched the app arrive here instead of in scene:openURLContexts:.
+    [self scene:scene openURLContexts:connectionOptions.URLContexts];
 
     [self destroyOtherSessionsExceptSession:session];
 }
@@ -84,7 +87,7 @@ API_AVAILABLE(ios(13.0))
 }
 
 - (void)windowScene:(UIWindowScene *)windowScene performActionForShortcutItem:(UIApplicationShortcutItem *)shortcutItem completionHandler:(void (^)(BOOL succeeded))completionHandler {
-    [B2AppDelegate.sharedInstance application:UIApplication.sharedApplication performActionForShortcutItem:shortcutItem completionHandler:completionHandler];
+    completionHandler([B2AppDelegate.sharedInstance performShortcutItem:shortcutItem]);
 }
 
 - (void)windowScene:(UIWindowScene *)windowScene didUpdateEffectiveGeometry:(UIWindowSceneGeometry *)previousEffectiveGeometry API_AVAILABLE(ios(16.0)) {
@@ -95,7 +98,7 @@ API_AVAILABLE(ios(13.0))
 
 - (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)URLContexts {
     for (UIOpenURLContext *context in URLContexts) {
-        [B2AppDelegate.sharedInstance application:UIApplication.sharedApplication openURL:context.URL options:@{}];
+        [B2AppDelegate.sharedInstance openURL:context.URL inPlace:context.options.openInPlace];
     }
 }
 

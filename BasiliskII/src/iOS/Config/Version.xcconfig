@@ -3,7 +3,7 @@
 // MARKETING_VERSION is changed only here, by hand. Do not change the version in a target's General tab:
 // Xcode would store a value of its own there, which overrides this one.
 
-MARKETING_VERSION = 1.0.1
+MARKETING_VERSION = 1.0
 
 // CURRENT_PROJECT_VERSION (yyyyMMdd.HHmmss) and the switch KEEP_BUILD_NUMBER are in BuildNumber.xcconfig.
 // Scripts/bump_build_number.sh, the build pre-action of the schemes, writes that file before each build

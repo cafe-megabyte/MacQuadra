@@ -416,10 +416,7 @@ typedef struct {
         return NO;
     }
 
-    CGFloat nativeScale = [UIScreen mainScreen].nativeScale;
-    if (nativeScale <= 0.0) {
-        nativeScale = [UIScreen mainScreen].scale;
-    }
+    CGFloat nativeScale = self.nativeDisplayScale;
 
     const CGFloat divisors[] = {1.0, 2.0, 4.0};
     for (NSUInteger i = 0; i < sizeof(divisors) / sizeof(divisors[0]); i++) {
@@ -639,7 +636,7 @@ typedef struct {
     if (usesOuterDisplay) {
         // Mirror the unobstructed rounded edge to ignore the outer camera cutout.
         // Keep the hinge edge clear; share the inset budget only between landscape orientations.
-        UIInterfaceOrientation orientation = view.window.windowScene.interfaceOrientation;
+        UIInterfaceOrientation orientation = view.window.windowScene.effectiveGeometry.interfaceOrientation;
         switch (orientation) {
             case UIInterfaceOrientationPortrait:
                 insets.left = 0.0;
@@ -670,6 +667,16 @@ typedef struct {
     integralRect.size.width = MIN(integralRect.size.width, CGRectGetMaxX(bounds) - integralRect.origin.x);
     integralRect.size.height = MIN(integralRect.size.height, CGRectGetMaxY(bounds) - integralRect.origin.y);
     return integralRect;
+}
+
+- (CGFloat)nativeDisplayScale {
+    // The app delegate's window covers layouts before this view is in a window.
+    UIWindow *window = self.window ?: [B2AppDelegate sharedInstance].window;
+    UIScreen *screen = window.windowScene.screen;
+    if (screen.nativeScale > 0.0) {
+        return screen.nativeScale;
+    }
+    return self.traitCollection.displayScale;
 }
 
 - (uint32_t)pixelDimensionForLength:(CGFloat)length nativeScale:(CGFloat)nativeScale divisor:(CGFloat)divisor {
@@ -737,10 +744,7 @@ typedef struct {
     }
 
     CGRect bounds = [self boundsForPresetLandscape:landscape];
-    CGFloat nativeScale = [UIScreen mainScreen].nativeScale;
-    if (nativeScale <= 0.0) {
-        nativeScale = [UIScreen mainScreen].scale;
-    }
+    CGFloat nativeScale = self.nativeDisplayScale;
     uint32_t w = [self pixelDimensionForLength:bounds.size.width nativeScale:nativeScale divisor:divisor];
     uint32_t h = [self pixelDimensionForLength:bounds.size.height nativeScale:nativeScale divisor:divisor];
     return CGSizeMake(w, h);
@@ -760,10 +764,7 @@ typedef struct {
                                        safeAreaInsets:[self safeAreaInsetsForPresetLayout]
                                             landscape:landscape
                                       referenceBounds:(self.superview ? self.superview.bounds : self.bounds)];
-    CGFloat nativeScale = [UIScreen mainScreen].nativeScale;
-    if (nativeScale <= 0.0) {
-        nativeScale = [UIScreen mainScreen].scale;
-    }
+    CGFloat nativeScale = self.nativeDisplayScale;
     uint32_t w = [self pixelDimensionForLength:bounds.size.width nativeScale:nativeScale divisor:divisor];
     uint32_t h = [self pixelDimensionForLength:bounds.size.height nativeScale:nativeScale divisor:divisor];
     return CGSizeMake(w, h);

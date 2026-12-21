@@ -93,11 +93,10 @@ NSString * const B2VideoSizePresetScreen = @"screen";
         return size;
     }
 
-    // The part of the screen a full screen window can use: without the camera housing.
-    NSScreen *screen = self.window.screen ?: NSScreen.mainScreen;
-    CGFloat height = screen.frame.size.height - screen.safeAreaInsets.top;
+    // The size of the window, or of the whole screen in full screen mode.
+    CGSize size = self.bounds.size;
     // Row bytes must be whole numbers even with 1 bit per pixel.
-    return CGSizeMake((int)screen.frame.size.width & ~7, (int)height & ~1);
+    return CGSizeMake(MAX((int)size.width & ~7, 512), MAX((int)size.height, 342));
 }
 
 - (CGRect)videoFrame {

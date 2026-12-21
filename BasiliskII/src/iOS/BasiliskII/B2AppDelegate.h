@@ -52,6 +52,8 @@ NS_ASSUME_NONNULL_BEGIN
 #else
 - (void)activateMainScreen;
 - (void)settingsPresentationDidBegin;
+- (BOOL)openURL:(NSURL *)url inPlace:(BOOL)inPlace;
+- (BOOL)performShortcutItem:(UIApplicationShortcutItem *)shortcutItem;
 #endif
 - (BOOL)setFileSharingDirectoryURL:(NSURL *)url error:(NSError **)error;
 - (void)resetFileSharingDirectory;

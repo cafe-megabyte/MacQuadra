@@ -17,12 +17,18 @@
 #include "adb.h"
 
 static NSString * const B2SystemShortcutsDefaultsKey = @"captureSystemShortcuts";
+static NSString * const B2FullScreenDefaultsKey = @"fullScreen";
+static NSString * const B2FittedScreenSizeDefaultsKey = @"windowScreenSize";
 static void *B2ScreenSizeContext = &B2ScreenSizeContext;
+static void *B2VideoSizePresetContext = &B2VideoSizePresetContext;
 
 static B2MacKeyboard *keyboard = nil;
 static B2MacSettingsWindowController *settingsWindowController = nil;
 static id<NSObject> emulationActivity = nil;
+
+// The resolution the window was last fitted to. Zero if the resolution follows the window instead.
 static CGSize fittedScreenSize = CGSizeZero;
+static void (^fullScreenRestorationHandler)(void) = nil;
 
 // Menu items lose their key equivalents while the emulated Mac receives the keyboard,
 // so that the menus never promise a shortcut that goes to Mac OS instead.
@@ -30,6 +36,8 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 
 @interface B2AppDelegate (MacWindow) <NSWindowDelegate, NSMenuItemValidation>
 - (void)createWindow;
+- (void)restoreFullScreenWithCompletion:(void (^)(void))completion;
+- (void)updateWindowSizing;
 - (void)buildMainMenu;
 @end
 
@@ -50,12 +58,15 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     keyboard.capturesSystemShortcuts = [[NSUserDefaults standardUserDefaults] boolForKey:B2SystemShortcutsDefaultsKey];
     [NSApp activateIgnoringOtherApps:YES];
 
-    BOOL preparing = [[B2PrivateResources sharedInstance] prepareResourcesIfNeededFromViewController:self.window completion:^{
-        [self startEmulatorOrShowSettings];
+    // The emulator must not start before the window has the size its resolution may depend on
+    [self restoreFullScreenWithCompletion:^{
+        BOOL preparing = [[B2PrivateResources sharedInstance] prepareResourcesIfNeededFromViewController:self.window completion:^{
+            [self startEmulatorOrShowSettings];
+        }];
+        if (!preparing) {
+            [self startEmulatorOrShowSettings];
+        }
     }];
-    if (!preparing) {
-        [self startEmulatorOrShowSettings];
-    }
 }
 
 - (void)startEmulatorOrShowSettings {
@@ -128,6 +139,10 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     } else if (!self.emulatorRunning && emulationActivity != nil) {
         [[NSProcessInfo processInfo] endActivity:emulationActivity];
         emulationActivity = nil;
+    }
+    if (self.emulatorRunning) {
+        // The resolution may be the same as before, but the setting behind it another one
+        [self updateWindowSizing];
     }
     [self.window invalidateCursorRectsForView:self.window.contentView];
     [self updateKeyboardCapture];
@@ -231,44 +246,107 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     window.contentView = [[B2ScreenView alloc] initWithFrame:contentRect];
     window.delegate = self;
     [window center];
+    [window setFrameAutosaveName:@"Screen"];    // also restores the saved frame
     self.window = window;
 
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSString *fittedSize = [defaults stringForKey:B2FittedScreenSizeDefaultsKey];
+    fittedScreenSize = fittedSize != nil ? NSSizeFromString(fittedSize) : CGSizeZero;
+    if (self.screenSizeFollowsWindow) {
+        [self unlockWindowSize];
+    } else if (fittedScreenSize.width > 0) {
+        [self lockWindowToAspectRatioOfSize:fittedScreenSize];
+    }
+
     [sharedScreenView addObserver:self forKeyPath:@"screenSize" options:0 context:B2ScreenSizeContext];
+    [defaults addObserver:self forKeyPath:B2VideoSizePresetDefaultsKey options:0 context:B2VideoSizePresetContext];
     [window makeFirstResponder:sharedScreenView];
     [window makeKeyAndOrderFront:nil];
 }
 
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary<NSKeyValueChangeKey,id> *)change context:(void *)context {
     if (context == B2ScreenSizeContext) {
-        [self screenSizeDidChange];
+        [self updateWindowSizing];
+    } else if (context == B2VideoSizePresetContext) {
+        // The window can be given its new size right away. A fixed resolution applies at the next start.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (self.screenSizeFollowsWindow) {
+                [self updateWindowSizing];
+            }
+        });
     } else {
         [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
     }
 }
 
-// Keeps the zoom factor the user has chosen when Mac OS switches to another resolution.
-- (void)screenSizeDidChange {
+- (BOOL)screenSizeFollowsWindow {
+    return [[[NSUserDefaults standardUserDefaults] stringForKey:B2VideoSizePresetDefaultsKey] isEqualToString:B2VideoSizePresetScreen];
+}
+
+- (BOOL)isFullScreen {
+    return (self.window.styleMask & NSWindowStyleMaskFullScreen) != 0;
+}
+
+- (void)setFittedScreenSize:(CGSize)size {
+    fittedScreenSize = size;
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    if (size.width > 0) {
+        [defaults setObject:NSStringFromSize(size) forKey:B2FittedScreenSizeDefaultsKey];
+    } else {
+        [defaults removeObjectForKey:B2FittedScreenSizeDefaultsKey];
+    }
+}
+
+- (void)unlockWindowSize {
+    NSWindow *window = self.window;
+    // Steps the width of the emulated screen can follow, see -[B2ScreenView videoSizeForPreset:].
+    // This also removes the fixed aspect ratio.
+    window.contentResizeIncrements = NSMakeSize(8, 1);
+    window.contentMinSize = NSMakeSize(512, 342);
+    NSSize size = window.contentView.frame.size;
+    NSSize fittingSize = NSMakeSize(MAX((int)size.width & ~7, 512), MAX((int)size.height, 342));
+    if (!NSEqualSizes(size, fittingSize)) {
+        [window setContentSize:fittingSize];
+    }
+}
+
+- (void)lockWindowToAspectRatioOfSize:(CGSize)size {
+    self.window.contentAspectRatio = size;
+    self.window.contentMinSize = NSMakeSize(size.width / 4.0, size.height / 4.0);
+}
+
+// With a fixed resolution, the window follows the emulated screen and keeps the zoom factor the user has
+// chosen when Mac OS switches to another resolution. Otherwise the emulated screen follows the window.
+- (void)updateWindowSizing {
     CGSize screenSize = sharedScreenView.screenSize;
+    if (self.isFullScreen) {
+        return;     // done when leaving full screen
+    }
+    if (self.screenSizeFollowsWindow) {
+        [self setFittedScreenSize:CGSizeZero];
+        [self unlockWindowSize];
+        return;
+    }
     if (screenSize.width <= 0 || screenSize.height <= 0 || CGSizeEqualToSize(screenSize, fittedScreenSize)) {
         return;
     }
     CGFloat scale = fittedScreenSize.width > 0 ? sharedScreenView.bounds.size.width / fittedScreenSize.width : 1.0;
-    fittedScreenSize = screenSize;
-    self.window.contentAspectRatio = screenSize;
-    self.window.contentMinSize = NSMakeSize(screenSize.width / 4.0, screenSize.height / 4.0);
+    [self setFittedScreenSize:screenSize];
+    [self lockWindowToAspectRatioOfSize:screenSize];
     [self fitWindowToScale:scale];
 }
 
 - (void)fitWindowToScale:(CGFloat)scale {
     NSWindow *window = self.window;
-    if ((window.styleMask & NSWindowStyleMaskFullScreen) || fittedScreenSize.width <= 0) {
+    CGSize screenSize = sharedScreenView.screenSize;
+    if (self.isFullScreen || screenSize.width <= 0) {
         return;
     }
     NSRect visibleFrame = (window.screen ?: NSScreen.mainScreen).visibleFrame;
     NSSize available = [window contentRectForFrameRect:visibleFrame].size;
-    scale = MIN(scale, MIN(available.width / fittedScreenSize.width, available.height / fittedScreenSize.height));
+    scale = MIN(scale, MIN(available.width / screenSize.width, available.height / screenSize.height));
 
-    NSRect frame = [window frameRectForContentRect:NSMakeRect(0, 0, floor(fittedScreenSize.width * scale), floor(fittedScreenSize.height * scale))];
+    NSRect frame = [window frameRectForContentRect:NSMakeRect(0, 0, floor(screenSize.width * scale), floor(screenSize.height * scale))];
     // Keep the center in place, but the whole window on the screen
     frame.origin.x = round(NSMidX(window.frame) - frame.size.width / 2.0);
     frame.origin.y = round(NSMidY(window.frame) - frame.size.height / 2.0);
@@ -284,6 +362,41 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 - (IBAction)showDoubleSize:(id)sender {
     [self fitWindowToScale:2.0];
 }
+
+#pragma mark - Full screen
+
+- (void)restoreFullScreenWithCompletion:(void (^)(void))completion {
+    if (![[NSUserDefaults standardUserDefaults] boolForKey:B2FullScreenDefaultsKey]) {
+        completion();
+        return;
+    }
+    fullScreenRestorationHandler = [completion copy];
+    [self.window toggleFullScreen:nil];
+}
+
+- (void)finishFullScreenRestoration {
+    void (^handler)(void) = fullScreenRestorationHandler;
+    fullScreenRestorationHandler = nil;
+    if (handler != nil) {
+        handler();
+    }
+}
+
+- (void)windowDidEnterFullScreen:(NSNotification *)notification {
+    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:B2FullScreenDefaultsKey];
+    [self finishFullScreenRestoration];
+}
+
+- (void)windowDidFailToEnterFullScreen:(NSWindow *)window {
+    [self finishFullScreenRestoration];
+}
+
+- (void)windowDidExitFullScreen:(NSNotification *)notification {
+    [[NSUserDefaults standardUserDefaults] setBool:NO forKey:B2FullScreenDefaultsKey];
+    [self updateWindowSizing];
+}
+
+#pragma mark - Window delegate
 
 - (BOOL)windowShouldClose:(NSWindow *)sender {
     [NSApp terminate:sender];
@@ -318,7 +431,7 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     } else if (item.action == @selector(toggleSystemShortcuts:)) {
         item.state = [[NSUserDefaults standardUserDefaults] boolForKey:B2SystemShortcutsDefaultsKey] ? NSControlStateValueOn : NSControlStateValueOff;
     } else if (item.action == @selector(showActualSize:) || item.action == @selector(showDoubleSize:)) {
-        return !(self.window.styleMask & NSWindowStyleMaskFullScreen) && fittedScreenSize.width > 0;
+        return !self.isFullScreen && sharedScreenView.screenSize.width > 0;
     }
     return YES;
 }

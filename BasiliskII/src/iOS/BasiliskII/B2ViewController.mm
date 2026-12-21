@@ -268,7 +268,7 @@ typedef NS_ENUM(NSInteger, B2ResizeScaleMode) {
 
 - (BOOL)currentLayoutIsLandscape {
     if (@available(iOS 13.0, *)) {
-        UIInterfaceOrientation interfaceOrientation = self.view.window.windowScene.interfaceOrientation;
+        UIInterfaceOrientation interfaceOrientation = self.view.window.windowScene.effectiveGeometry.interfaceOrientation;
         if (UIInterfaceOrientationIsLandscape(interfaceOrientation)) {
             return YES;
         }
@@ -599,10 +599,7 @@ typedef NS_ENUM(NSInteger, B2ResizeScaleMode) {
         bounds = [sharedScreenView safeLayoutBoundsWithinBounds:bounds];
     }
     
-    CGFloat nativeScale = [UIScreen mainScreen].nativeScale;
-    if (nativeScale <= 0.0) {
-        nativeScale = [UIScreen mainScreen].scale;
-    }
+    CGFloat nativeScale = sharedScreenView.nativeDisplayScale;
     return CGSizeMake(bounds.size.width * nativeScale, bounds.size.height * nativeScale);
 }
 
