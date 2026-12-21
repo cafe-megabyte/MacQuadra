@@ -340,6 +340,21 @@ bool CDROMMountVolume(void *fh)
 
 
 /*
+ *  Check if there is room for another disk-inserted event. The event queue of Mac OS has only
+ *  20 elements and silently drops the oldest event when it is full, so the volume would never
+ *  be mounted. Half of the queue is left for other events.
+ */
+
+static bool can_post_disk_event(void)
+{
+	int num_events = 0;
+	for (uint32 e = ReadMacInt32(0x14a + qHead); e != 0 && num_events < 10; e = ReadMacInt32(e + qLink))
+		num_events++;
+	return num_events < 10;
+}
+
+
+/*
  *  Mount volumes for which the to_be_mounted flag is set
  *  (called during interrupt time)
  */
@@ -357,8 +372,8 @@ static void mount_mountable_volumes(void)
 				CDROMMountVolume(info->fh);
 		}
 
-		// Mount disk if flagged
-		if (info->to_be_mounted) {
+		// Mount disk if flagged, otherwise try again at the next interrupt
+		if (info->to_be_mounted && can_post_disk_event()) {
 			D(bug(" mounting drive %d\n", info->num));
 			M68kRegisters r;
 			r.d[0] = info->num;

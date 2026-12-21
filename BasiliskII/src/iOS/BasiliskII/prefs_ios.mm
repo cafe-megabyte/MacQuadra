@@ -158,13 +158,16 @@ const char *PrefsFindString(const char *name, int index)
         if (value == nil)
             return NULL;
         
+        // Callers keep the pointer while the same item is looked up again, for example Sys_open() with the
+        // names of CD-ROM images. So a string is never replaced and stays valid until PrefsExit().
         @synchronized (cachedPrefsStrings) {
-            NSString *cacheKey = [NSString stringWithFormat:@"%s:%d", name, index];
-            NSMutableData *data = [[value dataUsingEncoding:NSUTF8StringEncoding] mutableCopy];
-            uint8_t terminator = 0;
-            [data appendBytes:&terminator length:sizeof(terminator)];
-            cachedPrefsStrings[cacheKey] = data;
-            return (const char *)[cachedPrefsStrings[cacheKey] bytes];
+            NSData *data = cachedPrefsStrings[value];
+            if (data == nil) {
+                const char *string = [value UTF8String];
+                data = [NSData dataWithBytes:string length:strlen(string) + 1];
+                cachedPrefsStrings[value] = data;
+            }
+            return (const char *)data.bytes;
         }
     }
 }
