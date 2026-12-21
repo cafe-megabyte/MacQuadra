@@ -260,6 +260,7 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 
     [sharedScreenView addObserver:self forKeyPath:@"screenSize" options:0 context:B2ScreenSizeContext];
     [defaults addObserver:self forKeyPath:B2VideoSizePresetDefaultsKey options:0 context:B2VideoSizePresetContext];
+    [defaults addObserver:self forKeyPath:B2PixelScaleDefaultsKey options:0 context:B2VideoSizePresetContext];
     [window makeFirstResponder:sharedScreenView];
     [window makeKeyAndOrderFront:nil];
 }
@@ -299,15 +300,31 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 
 - (void)unlockWindowSize {
     NSWindow *window = self.window;
-    // Steps the width of the emulated screen can follow, see -[B2ScreenView videoSizeForPreset:].
+    // Steps the emulated screen can follow, see -[B2ScreenView videoSizeForPreset:].
+    CGFloat pointsPerPixel = sharedScreenView.pointsPerPixel;
+    NSSize step = NSMakeSize(8 * pointsPerPixel, MAX(pointsPerPixel, 1.0));
+    NSSize available = [window contentRectForFrameRect:(window.screen ?: NSScreen.mainScreen).visibleFrame].size;
+    NSSize minSize = NSMakeSize(MIN(512 * pointsPerPixel, available.width), MIN(342 * pointsPerPixel, available.height));
     // This also removes the fixed aspect ratio.
-    window.contentResizeIncrements = NSMakeSize(8, 1);
-    window.contentMinSize = NSMakeSize(512, 342);
+    window.contentResizeIncrements = step;
+    window.contentMinSize = minSize;
+
     NSSize size = window.contentView.frame.size;
-    NSSize fittingSize = NSMakeSize(MAX((int)size.width & ~7, 512), MAX((int)size.height, 342));
+    NSSize fittingSize = NSMakeSize(MAX(floor(size.width / step.width) * step.width, minSize.width),
+                                    MAX(floor(size.height / step.height) * step.height, minSize.height));
     if (!NSEqualSizes(size, fittingSize)) {
-        [window setContentSize:fittingSize];
+        // Keep the title bar in place, but the whole window on the screen
+        NSRect frame = [window frameRectForContentRect:NSMakeRect(0, 0, fittingSize.width, fittingSize.height)];
+        frame.origin = NSMakePoint(NSMinX(window.frame), NSMaxY(window.frame) - frame.size.height);
+        [window setFrame:[self frame:frame movedOntoScreen:window.screen] display:YES];
     }
+}
+
+- (NSRect)frame:(NSRect)frame movedOntoScreen:(nullable NSScreen *)screen {
+    NSRect visibleFrame = (screen ?: NSScreen.mainScreen).visibleFrame;
+    frame.origin.x = MAX(NSMinX(visibleFrame), MIN(frame.origin.x, NSMaxX(visibleFrame) - frame.size.width));
+    frame.origin.y = MAX(NSMinY(visibleFrame), MIN(frame.origin.y, NSMaxY(visibleFrame) - frame.size.height));
+    return frame;
 }
 
 - (void)lockWindowToAspectRatioOfSize:(CGSize)size {
@@ -350,17 +367,19 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     // Keep the center in place, but the whole window on the screen
     frame.origin.x = round(NSMidX(window.frame) - frame.size.width / 2.0);
     frame.origin.y = round(NSMidY(window.frame) - frame.size.height / 2.0);
-    frame.origin.x = MAX(NSMinX(visibleFrame), MIN(frame.origin.x, NSMaxX(visibleFrame) - frame.size.width));
-    frame.origin.y = MAX(NSMinY(visibleFrame), MIN(frame.origin.y, NSMaxY(visibleFrame) - frame.size.height));
-    [window setFrame:frame display:YES];
+    [window setFrame:[self frame:frame movedOntoScreen:window.screen] display:YES];
+}
+
+- (CGFloat)originalScale {
+    return self.screenSizeFollowsWindow ? sharedScreenView.pointsPerPixel : 1.0;
 }
 
 - (IBAction)showActualSize:(id)sender {
-    [self fitWindowToScale:1.0];
+    [self fitWindowToScale:self.originalScale];
 }
 
 - (IBAction)showDoubleSize:(id)sender {
-    [self fitWindowToScale:2.0];
+    [self fitWindowToScale:2.0 * self.originalScale];
 }
 
 #pragma mark - Full screen

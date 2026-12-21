@@ -362,6 +362,7 @@ private struct GraphicsAndSoundSettings: View {
 
     @AppStorage(B2VideoSizePresetDefaultsKey) private var preset: String?
     @AppStorage("videoSize") private var videoSize = ""
+    @AppStorage(B2PixelScaleDefaultsKey) private var pixelScale = 0
     @AppStorage("videoDepth") private var videoDepth = 32
     @AppStorage("screenFilter") private var screenFilter = CALayerContentsFilter.nearest.rawValue
     @AppStorage("frameskip") private var frameSkip = 1
@@ -387,6 +388,10 @@ private struct GraphicsAndSoundSettings: View {
                     TextField(localized("settings.gfx.size.customize.height"), value: $customHeight, format: .number.grouping(.never))
                         .onSubmit(storeCustomSize)
                 }
+                Picker(localized("mac.settings.gfx.pixelScale"), selection: effectivePixelScale) {
+                    ForEach([1, 2, 4], id: \.self) { Text(verbatim: "\($0)×").tag($0) }
+                }
+                .disabled(resolution.wrappedValue != .screen)
             } footer: {
                 Text(localized("mac.settings.gfx.size.footer")).foregroundStyle(.secondary)
             }
@@ -416,6 +421,15 @@ private struct GraphicsAndSoundSettings: View {
             if resolution.wrappedValue == .custom {
                 storeCustomSize()
             }
+        }
+    }
+
+    private var effectivePixelScale: Binding<Int> {
+        Binding {
+            // Without a setting, an emulated pixel is one point wide
+            pixelScale > 0 ? pixelScale : Int(B2AppDelegate.shared.window.backingScaleFactor)
+        } set: { newValue in
+            pixelScale = newValue
         }
     }
 

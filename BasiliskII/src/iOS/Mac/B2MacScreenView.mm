@@ -25,6 +25,10 @@ struct B2MouseAction {
 B2ScreenView *sharedScreenView = nil;
 NSString * const B2VideoSizePresetDefaultsKey = @"videoSizePreset";
 NSString * const B2VideoSizePresetScreen = @"screen";
+NSString * const B2PixelScaleDefaultsKey = @"videoPixelScale";
+
+// The row bytes of a QuickDraw pixel map must be less than 0x4000, with up to 4 bytes per pixel.
+static const CGFloat MaxVideoWidth = 4088;
 
 @implementation B2ScreenView
 {
@@ -84,6 +88,18 @@ NSString * const B2VideoSizePresetScreen = @"screen";
 - (void)reloadVideoModes {
 }
 
+- (CGFloat)pointsPerPixel {
+    CGFloat backingScale = self.window.backingScaleFactor ?: 1.0;
+    NSInteger pixelScale = [[NSUserDefaults standardUserDefaults] integerForKey:B2PixelScaleDefaultsKey];
+    if (pixelScale <= 0) {
+        pixelScale = (NSInteger)round(backingScale);
+    }
+    while (self.bounds.size.width * backingScale / pixelScale > MaxVideoWidth) {
+        pixelScale++;
+    }
+    return pixelScale / backingScale;
+}
+
 - (CGSize)videoSizeForPreset:(NSString *)preset {
     if (![NSThread isMainThread]) {
         __block CGSize size;
@@ -94,7 +110,8 @@ NSString * const B2VideoSizePresetScreen = @"screen";
     }
 
     // The size of the window, or of the whole screen in full screen mode.
-    CGSize size = self.bounds.size;
+    CGFloat pointsPerPixel = self.pointsPerPixel;
+    CGSize size = CGSizeMake(self.bounds.size.width / pointsPerPixel, self.bounds.size.height / pointsPerPixel);
     // Row bytes must be whole numbers even with 1 bit per pixel.
     return CGSizeMake(MAX((int)size.width & ~7, 512), MAX((int)size.height, 342));
 }
@@ -105,7 +122,13 @@ NSString * const B2VideoSizePresetScreen = @"screen";
         return CGRectZero;
     }
     CGFloat scale = MIN(bounds.width / _screenSize.width, bounds.height / _screenSize.height);
-    CGSize size = CGSizeMake(round(_screenSize.width * scale), round(_screenSize.height * scale));
+    CGFloat backingScale = self.window.backingScaleFactor ?: 1.0;
+    // Rather leave a few pixels at the edges black than enlarge some of the emulated pixels more than others
+    CGFloat wholeScale = floor(scale * backingScale) / backingScale;
+    if (wholeScale > 0 && scale / wholeScale < 1.005) {
+        scale = wholeScale;
+    }
+    CGSize size = CGSizeMake(round(_screenSize.width * scale * backingScale) / backingScale, round(_screenSize.height * scale * backingScale) / backingScale);
     return CGRectMake(floor((bounds.width - size.width) / 2.0), floor((bounds.height - size.height) / 2.0), size.width, size.height);
 }
 

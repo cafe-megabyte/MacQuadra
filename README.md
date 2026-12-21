@@ -41,7 +41,7 @@ The `MacQuadra Mac` target is a native AppKit app that shares the emulator core 
 - **All keyboard input goes to the emulated Mac**, including shortcuts such as Command-Q, Command-W, Command-H or Command-M. To quit, choose *Shut Down* in Mac OS or *Quit MacQuadra* in the menu bar.
 - Combinations of the Fn/Globe key and a letter or digit stay with macOS, for example Fn-F for full screen.
 - Shortcuts that macOS handles itself (Command-Tab, Command-Space, …) can be forwarded too: turn on *Emulator > Send macOS Shortcuts to Mac OS* and allow MacQuadra under *Privacy & Security > Accessibility*.
-- With the resolution *Screen*, Mac OS uses the size of the window at every start, or the whole screen in full screen mode. Window size and full screen mode are kept when you quit.
+- With the resolution *Screen*, Mac OS uses the size of the window at every start, or the whole screen in full screen mode. *Pixel Magnification* (1×, 2×, 4×) enlarges its pixels. Window size and full screen mode are kept when you quit.
 - ROM file, disk images, snapshots and the default File Sharing folder are kept in `~/Library/Application Support/MacQuadra`.
 
 ## Legal note

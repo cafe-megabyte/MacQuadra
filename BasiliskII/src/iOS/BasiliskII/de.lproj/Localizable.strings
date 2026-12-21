@@ -222,4 +222,5 @@
 "mac.settings.volumes.new.exists" = "Es gibt bereits eine Datei mit diesem Namen.";
 "mac.settings.gfx.size.screen" = "Bildschirm";
 "mac.settings.gfx.size.custom" = "Eigene";
-"mac.settings.gfx.size.footer" = "„Bildschirm“ übernimmt bei jedem Start die Größe des Fensters, im Vollbildmodus die des ganzen Bildschirms.";
+"mac.settings.gfx.size.footer" = "„Bildschirm“ übernimmt bei jedem Start die Größe des Fensters, im Vollbildmodus die des ganzen Bildschirms. Die Pixelvergrößerung legt dabei fest, wie viele Pixel des Bildschirms ein Pixel von Mac OS breit und hoch ist.";
+"mac.settings.gfx.pixelScale" = "Pixelvergrößerung";

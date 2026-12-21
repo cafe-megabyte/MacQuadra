@@ -21,6 +21,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, assign) CGSize screenSize;
 
+/// Size of an emulated pixel in points when the resolution follows the window.
+@property (nonatomic, readonly) CGFloat pointsPerPixel;
+
 - (void)reloadVideoModes;
 - (CGSize)videoSizeForPreset:(NSString *)preset;
 - (void)updateImage:(nullable CGImageRef)newImage;
@@ -67,6 +70,9 @@ extern NSString * const B2VideoSizePresetLargeLandscape;
 
 #if TARGET_OS_OSX
 extern NSString * const B2VideoSizePresetScreen;
+/// Width and height of an emulated pixel in pixels of the screen, like 1×, 2× and 4× in the iOS app.
+/// If it is not set, an emulated pixel is one point wide and high.
+extern NSString * const B2PixelScaleDefaultsKey;
 
 static inline CGSize CGSizeFromString(NSString * _Nullable string) {
     return string ? NSSizeToCGSize(NSSizeFromString((NSString * _Nonnull)string)) : CGSizeZero;

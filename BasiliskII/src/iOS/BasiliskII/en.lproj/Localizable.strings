@@ -222,4 +222,5 @@
 "mac.settings.volumes.new.exists" = "A file with this name already exists.";
 "mac.settings.gfx.size.screen" = "Screen";
 "mac.settings.gfx.size.custom" = "Custom";
-"mac.settings.gfx.size.footer" = "“Screen” uses the size of the window at every start, or of the whole screen in full screen mode.";
+"mac.settings.gfx.size.footer" = "“Screen” uses the size of the window at every start, or of the whole screen in full screen mode. The pixel magnification is the width and height of a Mac OS pixel in pixels of the screen.";
+"mac.settings.gfx.pixelScale" = "Pixel Magnification";
