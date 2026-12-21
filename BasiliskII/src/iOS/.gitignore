@@ -1,2 +1,3 @@
-BuildSupport/BuildNumber.h
+# Build number, written before every build (see Config/Version.xcconfig)
+Config/BuildNumber.xcconfig
 BasiliskII/B2PrivateResourceURLs.h

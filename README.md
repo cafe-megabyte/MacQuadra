@@ -71,6 +71,15 @@ You will probably need to change the signing team and bundle identifier before i
 
 For the Mac app, select the `MacQuadra Mac` scheme. It is signed to run locally and needs no development team.
 
+### Version and build number
+
+Both files are at the top of the project navigator and apply to all targets:
+
+- `Config/Version.xcconfig` contains the marketing version (`MARKETING_VERSION`). Change it only there, not in a target's *General* tab.
+- `Config/BuildNumber.xcconfig` contains the build number `yyyyMMdd.HHmmss`. A build pre-action of the schemes (`Scripts/bump_build_number.sh`) writes a new one before every build. The file is ignored by git.
+
+To keep the number for the next build, for example to give the Mac app the same one as the iOS app, set `KEEP_BUILD_NUMBER = YES` in `BuildNumber.xcconfig`. It resets itself to `NO` after that build. New schemes need the same pre-action.
+
 ## Configure private download for supplying ROM and disk image
 For personal builds or private TestFlight distribution, you can configure private ZIP download URLs.
 This provides a **Zero-Click Setup process:** Install the app – and it will boot up from scratch.

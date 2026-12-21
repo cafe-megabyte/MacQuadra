@@ -6,22 +6,6 @@
 	objectVersion = 54;
 	objects = {
 
-/* Begin PBXAggregateTarget section */
-		2866A9C4300691D7006D1FF3 /* BuildNumberGenerator */ = {
-			isa = PBXAggregateTarget;
-			buildConfigurationList = 2866A9C5300691D7006D1FF3 /* Build configuration list for PBXAggregateTarget "BuildNumberGenerator" */;
-			buildPhases = (
-				2866A9C8300691FE006D1FF3 /* ShellScript */,
-			);
-			dependencies = (
-			);
-			name = BuildNumberGenerator;
-			packageProductDependencies = (
-			);
-			productName = BuildNumberGenerator;
-		};
-/* End PBXAggregateTarget section */
-
 /* Begin PBXBuildFile section */
 		281509101CC57F81004ECA0A /* B2TouchScreen.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2815090F1CC57F81004ECA0A /* B2TouchScreen.mm */; };
 		281509131CC5836A004ECA0A /* B2TrackPad.mm in Sources */ = {isa = PBXBuildFile; fileRef = 281509121CC5836A004ECA0A /* B2TrackPad.mm */; };
@@ -213,13 +197,6 @@
 			remoteGlobalIDString = 284E59082744341800E014B9;
 			remoteInfo = slirp;
 		};
-		2866AC2530069460006D1FF3 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2866A9C4300691D7006D1FF3;
-			remoteInfo = BuildNumberGenerator;
-		};
 		2898F47718CB719700FE7806 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
@@ -233,13 +210,6 @@
 			proxyType = 1;
 			remoteGlobalIDString = 28B5C11B18D24B04006583B9;
 			remoteInfo = uae_cpu;
-		};
-		A9170000300C000000000057 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2866A9C4300691D7006D1FF3;
-			remoteInfo = BuildNumberGenerator;
 		};
 		A9170000300C000000000059 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -516,6 +486,11 @@
 		A9170000300C00000000000A /* MacQuadra-Mac-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "MacQuadra-Mac-Bridging-Header.h"; sourceTree = "<group>"; };
 		A9170000300C00000000000B /* MacQuadra-Mac-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "MacQuadra-Mac-Info.plist"; sourceTree = "<group>"; };
 		A9170000300C00000000000C /* MacQuadra.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacQuadra.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A9170000300D000000000001 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Version.xcconfig; path = Config/Version.xcconfig; sourceTree = "<group>"; };
+		A9170000300D000000000002 /* BuildNumber.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = BuildNumber.xcconfig; path = Config/BuildNumber.xcconfig; sourceTree = "<group>"; };
+		A9170000300D000000000003 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		A9170000300D000000000004 /* BuildNumber.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BuildNumber.xcconfig; sourceTree = "<group>"; };
+		A9170000300D000000000005 /* bump_build_number.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = bump_build_number.sh; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -668,9 +643,13 @@
 		2898F44518CB719600FE7806 = {
 			isa = PBXGroup;
 			children = (
+				A9170000300D000000000001 /* Version.xcconfig */,
+				A9170000300D000000000002 /* BuildNumber.xcconfig */,
 				2898F48918CB721300FE7806 /* BasiliskII */,
 				A9170000300C000000000056 /* Mac */,
 				2898F47918CB719700FE7806 /* BasiliskIITests */,
+				A9170000300D000000000006 /* Config */,
+				A9170000300D000000000007 /* Scripts */,
 				2898F45018CB719600FE7806 /* Frameworks */,
 				2898F44F18CB719600FE7806 /* Products */,
 			);
@@ -965,6 +944,23 @@
 			path = Mac;
 			sourceTree = "<group>";
 		};
+		A9170000300D000000000006 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A9170000300D000000000003 /* Version.xcconfig */,
+				A9170000300D000000000004 /* BuildNumber.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		A9170000300D000000000007 /* Scripts */ = {
+			isa = PBXGroup;
+			children = (
+				A9170000300D000000000005 /* bump_build_number.sh */,
+			);
+			path = Scripts;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXLegacyTarget section */
@@ -1013,7 +1009,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				2866AC2630069460006D1FF3 /* PBXTargetDependency */,
 				284E59262744344F00E014B9 /* PBXTargetDependency */,
 				28B5C12018D24B14006583B9 /* PBXTargetDependency */,
 			);
@@ -1051,7 +1046,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				A9170000300C000000000058 /* PBXTargetDependency */,
 				A9170000300C00000000005A /* PBXTargetDependency */,
 				A9170000300C00000000005C /* PBXTargetDependency */,
 			);
@@ -1075,9 +1069,6 @@
 						CreatedOnToolsVersion = 13.1;
 						DevelopmentTeam = UJXNDZ5TNU;
 						ProvisioningStyle = Automatic;
-					};
-					2866A9C4300691D7006D1FF3 = {
-						CreatedOnToolsVersion = 26.6;
 					};
 					2898F44D18CB719600FE7806 = {
 						DevelopmentTeam = 7V6H28ZHKW;
@@ -1107,7 +1098,6 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				2866A9C4300691D7006D1FF3 /* BuildNumberGenerator */,
 				2898F44D18CB719600FE7806 /* MacQuadra iOS */,
 				A9170000300C00000000004F /* MacQuadra Mac */,
 				2898F47118CB719600FE7806 /* BasiliskIITests */,
@@ -1155,28 +1145,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		2866A9C8300691FE006D1FF3 /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(PROJECT_DIR)/BuildSupport/BuildNumber.h",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "mkdir -p \"${PROJECT_DIR}/BuildSupport\"\necho \"#define BUILD_NUMBER_VALUE $(date '+%Y%m%d.%H%M%S')\" > \"${PROJECT_DIR}/BuildSupport/BuildNumber.h\"\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		284E59052744341800E014B9 /* Sources */ = {
@@ -1361,11 +1329,6 @@
 			target = 284E59082744341800E014B9 /* slirp */;
 			targetProxy = 284E59252744344F00E014B9 /* PBXContainerItemProxy */;
 		};
-		2866AC2630069460006D1FF3 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2866A9C4300691D7006D1FF3 /* BuildNumberGenerator */;
-			targetProxy = 2866AC2530069460006D1FF3 /* PBXContainerItemProxy */;
-		};
 		2898F47818CB719700FE7806 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 2898F44D18CB719600FE7806 /* MacQuadra iOS */;
@@ -1375,11 +1338,6 @@
 			isa = PBXTargetDependency;
 			target = 28B5C11B18D24B04006583B9 /* uae_cpu */;
 			targetProxy = 28B5C11F18D24B14006583B9 /* PBXContainerItemProxy */;
-		};
-		A9170000300C000000000058 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2866A9C4300691D7006D1FF3 /* BuildNumberGenerator */;
-			targetProxy = A9170000300C000000000057 /* PBXContainerItemProxy */;
 		};
 		A9170000300C00000000005A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -1493,28 +1451,9 @@
 			};
 			name = Release;
 		};
-		2866A9C6300691D7006D1FF3 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = 7V6H28ZHKW;
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-			};
-			name = Debug;
-		};
-		2866A9C7300691D7006D1FF3 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = 7V6H28ZHKW;
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-			};
-			name = Release;
-		};
 		2898F48118CB719700FE7806 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A9170000300D000000000003 /* Version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -1575,6 +1514,7 @@
 		};
 		2898F48218CB719700FE7806 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A9170000300D000000000003 /* Version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -1636,7 +1576,6 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7V6H28ZHKW;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
@@ -1650,12 +1589,10 @@
 					"$(SRCROOT)/../uae_cpu",
 					"$(SRCROOT)/../slirp",
 				);
+				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "BasiliskII/BasiliskII-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = MacQuadra;
-				INFOPLIST_PREFIX_HEADER = "$(PROJECT_DIR)/BuildSupport/BuildNumber.h";
-				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 1.0.1;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_CFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskII";
@@ -1676,7 +1613,6 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7V6H28ZHKW;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
@@ -1690,12 +1626,10 @@
 					"$(SRCROOT)/../uae_cpu",
 					"$(SRCROOT)/../slirp",
 				);
+				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "BasiliskII/BasiliskII-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = MacQuadra;
-				INFOPLIST_PREFIX_HEADER = "$(PROJECT_DIR)/BuildSupport/BuildNumber.h";
-				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 1.0.1;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_CFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskII";
@@ -1723,6 +1657,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "BasiliskIITests/BasiliskIITests-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskIITests";
@@ -1743,6 +1678,7 @@
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "BasiliskII/BasiliskII-Prefix.pch";
+				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "BasiliskIITests/BasiliskIITests-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskIITests";
@@ -1813,15 +1749,13 @@
 					"$(SRCROOT)/../uae_cpu",
 					"$(SRCROOT)/../slirp",
 				);
+				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Mac/MacQuadra-Mac-Info.plist";
-				INFOPLIST_PREFIX_HEADER = "$(PROJECT_DIR)/BuildSupport/BuildNumber.h";
-				INFOPLIST_PREPROCESS = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskII.mac";
 				PRODUCT_MODULE_NAME = MacQuadra;
 				PRODUCT_NAME = MacQuadra;
@@ -1859,15 +1793,13 @@
 					"$(SRCROOT)/../uae_cpu",
 					"$(SRCROOT)/../slirp",
 				);
+				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Mac/MacQuadra-Mac-Info.plist";
-				INFOPLIST_PREFIX_HEADER = "$(PROJECT_DIR)/BuildSupport/BuildNumber.h";
-				INFOPLIST_PREPROCESS = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "de.cafe-megabyte.BasiliskII.mac";
 				PRODUCT_MODULE_NAME = MacQuadra;
 				PRODUCT_NAME = MacQuadra;
@@ -1887,15 +1819,6 @@
 			buildConfigurations = (
 				284E59102744341800E014B9 /* Debug */,
 				284E59112744341800E014B9 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		2866A9C5300691D7006D1FF3 /* Build configuration list for PBXAggregateTarget "BuildNumberGenerator" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2866A9C6300691D7006D1FF3 /* Debug */,
-				2866A9C7300691D7006D1FF3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
