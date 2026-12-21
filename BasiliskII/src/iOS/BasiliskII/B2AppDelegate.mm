@@ -805,8 +805,6 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
         // still waiting for its delayed start
         [thread cancel];
         emulThread = nil;
-        [pramTimer invalidate];
-        pramTimer = nil;
         return;
     }
 
@@ -837,15 +835,11 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
 }
 
 - (void)finishStoppedEmulator {
-    [self pramBackup:nil];
+    [self pramBackup];
     QuitEmuNoExit();
     [self initEmulator];
     emulThread = nil;
     dispatch_async(dispatch_get_main_queue(), ^{
-        if (self->emulThread == nil) {
-            [self->pramTimer invalidate];
-            self->pramTimer = nil;
-        }
         if (self->terminateApplicationAfterStop) {
             [NSApp terminate:nil];
         }
@@ -872,7 +866,7 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
         NSLog(@"%s - thread_terminate() failed, returned %d", __PRETTY_FUNCTION__, error);
     }
 
-    [self pramBackup:nil];
+    [self pramBackup];
     QuitEmuNoExit();
     [self initEmulator];
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -881,8 +875,6 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
 
     emulThread = nil;
     emulMachThread = THREAD_NULL;
-    [pramTimer invalidate];
-    pramTimer = nil;
 }
 
 #endif
@@ -960,7 +952,7 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
         if (tickThread == nil || [tickThread isFinished]) {
             tickThread = [[NSThread alloc] initWithTarget:self selector:@selector(tickThread) object:nil];
         }
-        pramTimer = [NSTimer scheduledTimerWithTimeInterval:60.0 target:self selector:@selector(pramBackup:) userInfo:nil repeats:YES];
+        [self startPRAMTimer];
         NSThread *threadToStart = emulThread;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             if (self->emulThread == threadToStart && ![threadToStart isCancelled]) {
@@ -986,8 +978,6 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
                 NSLog(@"Could not init emulator");
                 emulThread = nil;
                 tickThread = nil;
-                [pramTimer invalidate];
-                pramTimer = nil;
 #if TARGET_OS_OSX
                 [self initEmulator];    // InitEmulator() closed the preferences when it failed
 #endif
@@ -1003,7 +993,7 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
                 return;
             }
 
-            [self pramBackup:nil];
+            [self pramBackup];
             _emulatorRunning = YES;
             [self updateSettingsModalInPresentation];
             if (!tickThreadStarted) {
@@ -1028,7 +1018,7 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
 #endif
 
             if (B2ConsumeColdRestartOnMacReset()) {
-                [self pramBackup:nil];
+                [self pramBackup];
                 QuitEmuNoExit();
                 [self prepareForEmulatorRestartSynchronously];
                 [self initEmulator];
@@ -1088,11 +1078,35 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
     }
 }
 
-- (void)pramBackup:(NSTimer*)timer {
-    B2SyncDisplayXPRAMToConfiguredVideoDepth();
-    if (lastPRAM == nil || (lastPRAM.length == XPRAM_SIZE && memcmp(XPRAM, lastPRAM.bytes, XPRAM_SIZE) != 0)) {
-        lastPRAM = [NSData dataWithBytes:XPRAM length:XPRAM_SIZE];
-        SaveXPRAM();
+// The timer needs the main run loop: the emulator is started from background queues, which have none.
+// It keeps running while the emulator is stopped and does nothing then.
+- (void)startPRAMTimer {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (self->pramTimer == nil) {
+            self->pramTimer = [NSTimer timerWithTimeInterval:60.0 target:self selector:@selector(backupPRAMOfRunningEmulator) userInfo:nil repeats:YES];
+            self->pramTimer.tolerance = 5.0;
+            [[NSRunLoop mainRunLoop] addTimer:self->pramTimer forMode:NSRunLoopCommonModes];
+        }
+    });
+}
+
+// XPRAM is cleared and loaded again whenever the emulator starts, so it must not be saved before
+// that is done. The emulator thread saves it itself, under the same lock, right after it stopped.
+- (void)backupPRAMOfRunningEmulator {
+    @synchronized (self) {
+        if (_emulatorRunning) {
+            [self pramBackup];
+        }
+    }
+}
+
+- (void)pramBackup {
+    @synchronized (self) {
+        B2SyncDisplayXPRAMToConfiguredVideoDepth();
+        if (lastPRAM == nil || (lastPRAM.length == XPRAM_SIZE && memcmp(XPRAM, lastPRAM.bytes, XPRAM_SIZE) != 0)) {
+            lastPRAM = [NSData dataWithBytes:XPRAM length:XPRAM_SIZE];
+            SaveXPRAM();
+        }
     }
 }
 

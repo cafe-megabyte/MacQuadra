@@ -45,6 +45,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)startEmulator;
 - (void)terminateEmulator;
+- (void)backupPRAMOfRunningEmulator;
 #if TARGET_OS_OSX
 - (void)initEmulator;
 - (void)stopEmulatorAndTerminateApplication;

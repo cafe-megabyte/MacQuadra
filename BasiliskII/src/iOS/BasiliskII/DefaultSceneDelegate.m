@@ -68,6 +68,8 @@ API_AVAILABLE(ios(13.0))
 }
 
 - (void)sceneDidEnterBackground:(UIScene *)scene {
+    // The app may be terminated in the background without further notice.
+    [B2AppDelegate.sharedInstance backupPRAMOfRunningEmulator];
 }
 
 - (void)sceneWillEnterForeground:(UIScene *)scene {
