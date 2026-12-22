@@ -220,6 +220,7 @@
 "mac.settings.rom.invalid" = "Diese Datei ist kein unterstütztes Macintosh-ROM.";
 "mac.settings.volumes.add" = "Hinzufügen …";
 "mac.settings.volumes.none" = "Kein Image";
+"mac.settings.volumes.footer" = "Ziehen Sie Images aus dem Finder in die Listen. Mac OS mountet sie in der Reihenfolge der Liste, die Sie durch Ziehen ändern können.";
 "mac.settings.volumes.missing" = "Datei nicht gefunden";
 "mac.settings.volumes.readOnly" = "Schreibgeschützt";
 "mac.settings.volumes.remove" = "Aus der Liste entfernen";

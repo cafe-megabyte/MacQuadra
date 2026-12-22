@@ -12,5 +12,18 @@
 	<true/>
 	<key>NSPrincipalClass</key>
 	<string>B2MacApplication</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>MacQuadra Volume</string>
+			<key>UTTypeIdentifier</key>
+			<string>de.cafe-megabyte.macquadra.volume</string>
+		</dict>
+	</array>
 </dict>
 </plist>

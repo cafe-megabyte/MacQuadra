@@ -97,6 +97,12 @@ private enum Files {
         return panel.runModal() == .OK ? panel.url : nil
     }
 
+    /// Packages such as sparse bundles are files for the user, too.
+    static func isFolder(_ path: String) -> Bool {
+        let values = try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+        return values?.isDirectory == true && values?.isPackage != true
+    }
+
     static func isROM(_ url: URL) -> Bool {
         guard let file = try? FileHandle(forReadingFrom: url),
               let header = try? file.read(upToCount: 10), header.count == 10 else {
@@ -109,10 +115,15 @@ private enum Files {
 
 // MARK: - Volumes
 
-private struct Volume: Identifiable, Equatable {
+private struct Volume: Identifiable, Equatable, Codable {
     var path: String
     var readOnly: Bool
     var id: String { path }
+
+    init(path: String, readOnly: Bool = false) {
+        self.path = path
+        self.readOnly = readOnly
+    }
 
     /// The emulator marks write-protected images with a leading asterisk.
     init(storedValue: String) {
@@ -121,6 +132,15 @@ private struct Volume: Identifiable, Equatable {
     }
 
     var storedValue: String { readOnly ? "*" + path : path }
+}
+
+extension Volume: Transferable {
+    static var transferRepresentation: some TransferRepresentation {
+        // For moving volumes within the lists. Other apps must not see it: the Finder would move the file.
+        CodableRepresentation(contentType: UTType(exportedAs: "de.cafe-megabyte.macquadra.volume"))
+            .visibility(.ownProcess)
+        ProxyRepresentation(importing: { (url: URL) in Volume(path: url.path) })
+    }
 }
 
 private enum VolumeKind: String, CaseIterable, Identifiable {
@@ -156,6 +176,53 @@ private final class VolumeList: ObservableObject {
         guard !volumes.values.joined().contains(where: { $0.path == path }) else { return }
         update(kind) { $0.append(Volume(storedValue: path)) }
     }
+
+    /// Moves images within the list or to another kind of drive, before the given image or to the end.
+    /// Paths that are not in the list yet are added.
+    func place(_ paths: [String], in kind: VolumeKind, before target: Volume.ID? = nil) {
+        let known = Dictionary(volumes.values.joined().map { ($0.path, $0) }, uniquingKeysWith: { first, _ in first })
+        let placed = paths.map { path in
+            var volume = known[path] ?? Volume(path: path)
+            if kind == .cdrom {
+                volume.readOnly = false     // always is, and has no mark for it
+            }
+            return volume
+        }
+        // The target may be one of the moved images itself
+        let list = volumes[kind] ?? []
+        let targetIndex = target.flatMap { id in list.firstIndex { $0.id == id } } ?? list.endIndex
+        let next = list[targetIndex...].first { !paths.contains($0.path) }
+
+        for other in VolumeKind.allCases where volumes[other]?.contains(where: { paths.contains($0.path) }) == true {
+            update(other) { $0.removeAll { paths.contains($0.path) } }
+        }
+        update(kind) { list in
+            list.insert(contentsOf: placed, at: next.flatMap(list.firstIndex(of:)) ?? list.endIndex)
+        }
+    }
+
+    /// Places volumes dragged from the lists or files from the Finder.
+    func drop(_ items: [Volume], place: ([String]) -> Void) {
+        var paths: [String] = []
+        for item in items where !Files.isFolder(Files.absolutePath(item.path)) {
+            let path = Files.storedPath(URL(fileURLWithPath: Files.absolutePath(item.path)))
+            if !paths.contains(path) {
+                paths.append(path)
+            }
+        }
+        // The Finder provides several files in no particular order
+        paths.sort { ($0 as NSString).lastPathComponent.localizedStandardCompare(($1 as NSString).lastPathComponent) == .orderedAscending }
+        if !paths.isEmpty {
+            place(paths)
+        }
+    }
+
+    func place(_ paths: [String], at destination: ReorderDifference<Volume.ID, VolumeKind>.Destination) {
+        switch destination.position {
+        case .before(let id): place(paths, in: destination.collectionID, before: id)
+        case .end: place(paths, in: destination.collectionID)
+        }
+    }
 }
 
 private struct VolumesSettings: View {
@@ -167,17 +234,29 @@ private struct VolumesSettings: View {
     var body: some View {
         Form {
             ForEach(VolumeKind.allCases) { kind in
-                Section(localized("settings.volumes.type.\(kind.rawValue)")) {
+                Section {
                     let volumes = list.volumes[kind] ?? []
                     if volumes.isEmpty {
                         Text(localized("mac.settings.volumes.none"))
                             .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                            .modifier(ImageDrop(list: list, kind: kind))
                     }
                     ForEach(volumes) { volume in
                         VolumeRow(volume: volume, kind: kind, list: list)
                     }
-                    HStack {
-                        Spacer()
+                    .reorderable(collectionID: kind)
+                } header: {
+                    Text(localized("settings.volumes.type.\(kind.rawValue)"))
+                } footer: {
+                    // Not a row of the section, which would get in the way of the reordering
+                    HStack(alignment: .top) {
+                        if kind == VolumeKind.allCases.last {
+                            Text(localized("mac.settings.volumes.footer"))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
                         if kind == .disk {
                             Button(localized("settings.volumes.create")) { creatingImage = true }
                         }
@@ -186,6 +265,7 @@ private struct VolumesSettings: View {
                                 list.add(Files.storedPath(url), to: kind)
                             }
                         }
+                        .fixedSize()
                     }
                 }
             }
@@ -215,6 +295,17 @@ private struct VolumesSettings: View {
                 }
             }
         }
+        .reorderContainer(for: Volume.self, in: VolumeKind.self) { difference in
+            list.place(difference.sources, at: difference.destination)
+        }
+        .dragContainer(for: Volume.self) { id in
+            list.volumes.values.joined().filter { $0.id == id }
+        }
+        .dropDestination(for: Volume.self) { items, session in
+            if let destination = session.reorderDestination(for: Volume.self, in: VolumeKind.self) {
+                list.drop(items) { list.place($0, at: destination) }
+            }
+        }
         .sheet(isPresented: $creatingImage) {
             NewDiskImageView { list.add($0, to: .disk) }
         }
@@ -225,6 +316,18 @@ private struct VolumesSettings: View {
         change(delegate)
         fileSharingPath = delegate.fileSharingPath
         usesDefaultFileSharingPath = delegate.usingDefaultFileSharingPath
+    }
+}
+
+/// Adds volumes dropped onto an empty section
+private struct ImageDrop: ViewModifier {
+    let list: VolumeList
+    let kind: VolumeKind
+
+    func body(content: Content) -> some View {
+        content.dropDestination(for: Volume.self) { items, _ in
+            list.drop(items) { list.place($0, in: kind) }
+        }
     }
 }
 
@@ -243,7 +346,7 @@ private struct VolumeRow: View {
                     .foregroundStyle(.secondary)
             }
             .help((Files.absolutePath(volume.path) as NSString).abbreviatingWithTildeInPath)
-            Spacer()
+            Spacer(minLength: 8)
             if B2DiskImageSnapshots.snapshotExists(forVolumePath: volume.path, documentsPath: Files.dataFolder) {
                 Button(localized("settings.volumes.reset")) { confirmingReset = true }
             }
@@ -264,6 +367,7 @@ private struct VolumeRow: View {
             .help(localized("mac.settings.volumes.remove"))
             .accessibilityLabel(localized("mac.settings.volumes.remove"))
         }
+        .contentShape(Rectangle())  // for dragging
         .alert(localized("settings.volumes.reset.confirmation.title"), isPresented: $confirmingReset) {
             Button(localized("settings.volumes.reset.confirmation.reset"), role: .destructive) {
                 B2AppDelegate.shared.restoreSnapshot(forVolumePath: volume.path) {}
