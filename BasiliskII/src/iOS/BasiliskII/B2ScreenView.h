@@ -24,6 +24,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// Size of an emulated pixel in points when the resolution follows the window.
 @property (nonatomic, readonly) CGFloat pointsPerPixel;
 
+/// While captured, the mouse cannot leave the view and its movements are sent to the emulated Mac
+/// instead of its location, like in the full screen mode of the original Basilisk II.
+@property (nonatomic, assign, getter = isMouseCaptured) BOOL mouseCaptured;
+
 - (void)reloadVideoModes;
 - (CGSize)videoSizeForPreset:(NSString *)preset;
 - (void)updateImage:(nullable CGImageRef)newImage;

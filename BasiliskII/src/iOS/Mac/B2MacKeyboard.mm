@@ -71,7 +71,7 @@ static CGEventRef HandleTapEvent(CGEventTapProxy proxy, CGEventType type, CGEven
         return;
     }
     _active = active;
-    functionKeyDown = NO;
+    functionKeyDown = active && ([NSEvent modifierFlags] & NSEventModifierFlagFunction) != 0;
     if (active) {
         [self setCapsLocked:([NSEvent modifierFlags] & NSEventModifierFlagCapsLock) != 0];
     } else {
@@ -142,6 +142,15 @@ static CGEventRef HandleTapEvent(CGEventTapProxy proxy, CGEventType type, CGEven
 }
 
 - (BOOL)forwardEvent:(NSEvent *)event {
+    BOOL hostKeyWasDown = self.hostKeyDown;
+    BOOL forwarded = [self sendEvent:event];
+    if (self.hostKeyDown != hostKeyWasDown && self.hostKeyHandler != nil) {
+        self.hostKeyHandler();
+    }
+    return forwarded;
+}
+
+- (BOOL)sendEvent:(NSEvent *)event {
     unsigned short keyCode = event.keyCode;
     switch (event.type) {
         case NSEventTypeKeyDown:
@@ -177,15 +186,27 @@ static CGEventRef HandleTapEvent(CGEventTapProxy proxy, CGEventType type, CGEven
     }
 }
 
+- (BOOL)isHostKeyDown {
+    return functionKeyDown || self.hostModifiersDown;
+}
+
+- (BOOL)hostModifiersDown {
+    return [self isADBKeyDown:kVK_Command] && [self isADBKeyDown:kVK_Option] && [self isADBKeyDown:ADBKeyCodeForVirtualKey(kVK_Control)];
+}
+
 // The Fn/Globe key does not exist on a classic Mac, so its combinations stay with macOS (Fn-F toggles
 // full screen, for example). Keys like Fn-Delete or Fn-Left arrive as Forward Delete or Home and are
 // recognizable by not being printable characters.
 - (BOOL)isHostShortcut:(NSEvent *)event {
-    if (!functionKeyDown || (event.type != NSEventTypeKeyDown && event.type != NSEventTypeKeyUp)) {
+    if (!_active || (event.type != NSEventTypeKeyDown && event.type != NSEventTypeKeyUp)) {
         return NO;
     }
-    NSString *characters = event.charactersIgnoringModifiers;
-    return characters.length > 0 && [[NSCharacterSet alphanumericCharacterSet] characterIsMember:[characters characterAtIndex:0]];
+    NSString *characters = event.charactersIgnoringModifiers.lowercaseString;
+    if (functionKeyDown) {
+        return [characters isEqualToString:@","] || (characters.length > 0 && [[NSCharacterSet alphanumericCharacterSet] characterIsMember:[characters characterAtIndex:0]]);
+    }
+    // Mac OS may use these modifiers itself, so only the shortcuts of this app are kept back.
+    return self.hostModifiersDown && ([characters isEqualToString:@","] || [characters isEqualToString:@"f"]);
 }
 
 #pragma mark - System shortcuts

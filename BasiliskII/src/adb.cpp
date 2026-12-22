@@ -339,8 +339,16 @@ void ADBInterrupt(void)
 	B2_lock_mutex(mouse_lock);
 	int mx = mouse_x;
 	int my = mouse_y;
-	if (relative_mouse)
-		mouse_x = mouse_y = 0;
+	if (relative_mouse) {
+		// Movements that do not fit into the signed 7 bit (extended protocol: 10 bit) values
+		// would change their direction, so the rest is sent with the next interrupt
+		const int max_delta = mouse_reg_3[1] == 4 ? 511 : 63;
+		mx = mx > max_delta ? max_delta : mx < -max_delta ? -max_delta : mx;
+		my = my > max_delta ? max_delta : my < -max_delta ? -max_delta : my;
+		mouse_x -= mx; mouse_y -= my;
+		if (mouse_x != 0 || mouse_y != 0)
+			SetInterruptFlag(INTFLAG_ADB);
+	}
 	bool mb[3] = {mouse_button[0], mouse_button[1], mouse_button[2]};
 	B2_unlock_mutex(mouse_lock);
 

@@ -39,7 +39,9 @@ Code changes are made fully by AI.
 The `MacQuadra Mac` target is a native AppKit app that shares the emulator core and most of the platform code with the iOS app.
 
 - **All keyboard input goes to the emulated Mac**, including shortcuts such as Command-Q, Command-W, Command-H or Command-M. To quit, choose *Shut Down* in Mac OS or *Quit MacQuadra* in the menu bar.
-- Combinations of the Fn/Globe key and a letter or digit stay with macOS, for example Fn-F for full screen.
+- Combinations of the Fn/Globe key and a letter or digit stay with macOS, for example Fn-F for full screen. Fn-Comma opens the settings.
+- In full screen mode, the menu bar, title bar and Dock never appear by themselves. **Hold down Fn** and move the mouse to the top of the screen to reach the menus. On keyboards without Fn, hold down Control-Option-Command instead, also for the shortcuts with F and Comma.
+- The mouse is captured in full screen mode: Mac OS receives its movements, as games expect, and it cannot reach the edges of the screen or another display. Holding down Fn releases it. Turn this off with *Emulator > Capture Mouse in Full Screen* to use the pointer speed of macOS.
 - Shortcuts that macOS handles itself (Command-Tab, Command-Space, …) can be forwarded too: turn on *Emulator > Send macOS Shortcuts to Mac OS* and allow MacQuadra to override system protections under *Privacy & Security > System & App Protection Override* (macOS 27.3 or later; the app opens this page for you). A dash instead of a check mark in the menu means that the permission is still missing.
 - With the resolution *Screen*, Mac OS uses the size of the window at every start, or the whole screen in full screen mode. *Pixel Magnification* (1×, 2×, 4×) enlarges its pixels. Window size and full screen mode are kept when you quit.
 - ROM file, disk images, snapshots and the default File Sharing folder are kept in `~/Library/Application Support/MacQuadra`.

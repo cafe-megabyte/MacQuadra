@@ -18,6 +18,7 @@
 
 static NSString * const B2SystemShortcutsDefaultsKey = @"captureSystemShortcuts";
 static NSString * const B2FullScreenDefaultsKey = @"fullScreen";
+static NSString * const B2CaptureMouseDefaultsKey = @"captureMouseInFullScreen";
 static NSString * const B2FittedScreenSizeDefaultsKey = @"windowScreenSize";
 static void *B2ScreenSizeContext = &B2ScreenSizeContext;
 static void *B2VideoSizePresetContext = &B2VideoSizePresetContext;
@@ -30,6 +31,10 @@ static id<NSObject> emulationActivity = nil;
 static CGSize fittedScreenSize = CGSizeZero;
 static void (^fullScreenRestorationHandler)(void) = nil;
 
+// Not during the transitions to and from full screen, unlike the style mask of the window
+static BOOL inFullScreen = NO;
+static BOOL menuBarInUse = NO;
+
 // Menu items lose their key equivalents while the emulated Mac receives the keyboard,
 // so that the menus never promise a shortcut that goes to Mac OS instead.
 static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
@@ -38,6 +43,8 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 - (void)createWindow;
 - (void)restoreFullScreenWithCompletion:(void (^)(void))completion;
 - (void)updateWindowSizing;
+- (void)updateFullScreenAccess;
+- (void)updateFullScreenAccessAfterTransition;
 - (void)buildMainMenu;
 @end
 
@@ -46,10 +53,19 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 #pragma mark - Launch
 
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {
+    [[NSUserDefaults standardUserDefaults] registerDefaults:@{B2CaptureMouseDefaultsKey: @YES}];
     keyboard = [B2MacKeyboard new];
+    keyboard.hostKeyHandler = ^{
+        [self updateFullScreenAccess];
+    };
     menuShortcuts = [NSMapTable strongToStrongObjectsMapTable];
     NSWindow.allowsAutomaticWindowTabbing = NO;
     [self buildMainMenu];
+
+    NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+    [center addObserver:self selector:@selector(menuBarTrackingDidChange:) name:NSMenuDidBeginTrackingNotification object:NSApp.mainMenu];
+    [center addObserver:self selector:@selector(menuBarTrackingDidChange:) name:NSMenuDidEndTrackingNotification object:NSApp.mainMenu];
+    [[NSWorkspace sharedWorkspace].notificationCenter addObserver:self selector:@selector(activeSpaceDidChange:) name:NSWorkspaceActiveSpaceDidChangeNotification object:nil];
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
@@ -198,14 +214,55 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 }
 
 - (BOOL)forwardKeyboardEvent:(NSEvent *)event {
+    if ([keyboard isHostShortcut:event] && [self performHostShortcut:event]) {
+        return YES;
+    }
     return [keyboard handleEvent:event];
 }
 
-- (void)updateKeyboardCapture {
-    keyboard.active = self.emulatorRunning && NSApp.active && self.window.keyWindow && self.window.attachedSheet == nil;
-    for (NSMenuItem *item in menuShortcuts) {
-        item.keyEquivalent = keyboard.active ? @"" : [menuShortcuts objectForKey:item];
+// Shortcuts that work even while all other keys go to the emulated Mac
+- (BOOL)performHostShortcut:(NSEvent *)event {
+    NSString *characters = event.charactersIgnoringModifiers.lowercaseString;
+    BOOL pressed = event.type == NSEventTypeKeyDown && !event.isARepeat;
+    if ([characters isEqualToString:@","]) {
+        if (pressed) {
+            [self showSettings:nil];
+        }
+        return YES;
     }
+    if ([characters isEqualToString:@"f"] && (event.modifierFlags & NSEventModifierFlagFunction) == 0) {
+        // The menu has only Fn-F
+        if (pressed) {
+            [self.window toggleFullScreen:nil];
+        }
+        return YES;
+    }
+    return NO;
+}
+
+- (void)updateKeyboardCapture {
+    BOOL capture = self.emulatorRunning && NSApp.active && self.window.keyWindow && self.window.attachedSheet == nil;
+    keyboard.active = capture && !menuBarInUse;
+    for (NSMenuItem *item in menuShortcuts) {
+        item.keyEquivalent = capture ? @"" : [menuShortcuts objectForKey:item];
+    }
+    [self updateFullScreenAccess];
+}
+
+- (void)menuBarTrackingDidChange:(NSNotification *)notification {
+    menuBarInUse = [notification.name isEqualToString:NSMenuDidBeginTrackingNotification];
+    [self updateKeyboardCapture];
+}
+
+- (void)activeSpaceDidChange:(NSNotification *)notification {
+    [self updateKeyboardCapture];
+    [self updateFullScreenAccessAfterTransition];
+}
+
+- (IBAction)toggleMouseCapture:(id)sender {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults setBool:![defaults boolForKey:B2CaptureMouseDefaultsKey] forKey:B2CaptureMouseDefaultsKey];
+    [self updateFullScreenAccess];
 }
 
 - (IBAction)toggleSystemShortcuts:(id)sender {
@@ -419,13 +476,58 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     }
 }
 
+// While Mac OS has the keyboard, nothing of macOS may appear at the edges of the screen. The menu bar
+// and with it the title bar are only available as long as the host key is held down.
+static const NSApplicationPresentationOptions B2AccessiblePresentationOptions = NSApplicationPresentationFullScreen
+    | NSApplicationPresentationAutoHideMenuBar | NSApplicationPresentationAutoHideDock;
+static const NSApplicationPresentationOptions B2LockedPresentationOptions = NSApplicationPresentationFullScreen
+    | NSApplicationPresentationHideMenuBar | NSApplicationPresentationHideDock
+    | NSApplicationPresentationDisableScreenCornerInteractions | NSApplicationPresentationDisableCursorLocationAssistance;
+
+- (void)updateFullScreenAccess {
+    BOOL locked = keyboard.active && !keyboard.hostKeyDown;
+    if (inFullScreen) {
+        NSApplicationPresentationOptions options = locked ? B2LockedPresentationOptions : B2AccessiblePresentationOptions;
+        if (NSApp.presentationOptions != options) {
+            NSApp.presentationOptions = options;
+        }
+    }
+    sharedScreenView.mouseCaptured = inFullScreen && locked && self.window.onActiveSpace
+        && [[NSUserDefaults standardUserDefaults] boolForKey:B2CaptureMouseDefaultsKey];
+}
+
+// AppKit sets the options returned here itself after changes of the window or space, even after it has
+// notified the delegate. This can undo a change made in the meantime, so it is checked once more.
+- (void)updateFullScreenAccessAfterTransition {
+    [self updateFullScreenAccess];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self updateFullScreenAccess];
+    });
+}
+
+- (NSApplicationPresentationOptions)window:(NSWindow *)window willUseFullScreenPresentationOptions:(NSApplicationPresentationOptions)proposedOptions {
+    return B2LockedPresentationOptions;
+}
+
 - (void)windowDidEnterFullScreen:(NSNotification *)notification {
+    inFullScreen = YES;
+    [self updateFullScreenAccessAfterTransition];
     [[NSUserDefaults standardUserDefaults] setBool:YES forKey:B2FullScreenDefaultsKey];
     [self finishFullScreenRestoration];
 }
 
 - (void)windowDidFailToEnterFullScreen:(NSWindow *)window {
     [self finishFullScreenRestoration];
+}
+
+- (void)windowWillExitFullScreen:(NSNotification *)notification {
+    inFullScreen = NO;
+    [self updateFullScreenAccess];
+}
+
+- (void)windowDidFailToExitFullScreen:(NSWindow *)window {
+    inFullScreen = YES;
+    [self updateFullScreenAccess];
 }
 
 - (void)windowDidExitFullScreen:(NSNotification *)notification {
@@ -469,6 +571,8 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
         // A dash instead of the check mark means that the permission is still missing
         BOOL capture = [[NSUserDefaults standardUserDefaults] boolForKey:B2SystemShortcutsDefaultsKey];
         item.state = !capture ? NSControlStateValueOff : B2MacKeyboard.canCaptureSystemShortcuts ? NSControlStateValueOn : NSControlStateValueMixed;
+    } else if (item.action == @selector(toggleMouseCapture:)) {
+        item.state = [[NSUserDefaults standardUserDefaults] boolForKey:B2CaptureMouseDefaultsKey] ? NSControlStateValueOn : NSControlStateValueOff;
     } else if (item.action == @selector(showActualSize:) || item.action == @selector(showDoubleSize:)) {
         return !self.isFullScreen && sharedScreenView.screenSize.width > 0;
     }
@@ -524,6 +628,7 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     [self addItemTo:menu title:L(@"mac.menu.emulator.start") action:@selector(restartEmulator:) key:@""];
     [menu addItem:[NSMenuItem separatorItem]];
     [self addItemTo:menu title:L(@"mac.menu.emulator.systemShortcuts") action:@selector(toggleSystemShortcuts:) key:@""];
+    [self addItemTo:menu title:L(@"mac.menu.emulator.captureMouse") action:@selector(toggleMouseCapture:) key:@""];
 
     menu = [self addMenuWithTitle:L(@"mac.menu.view")];
     [self addItemTo:menu title:L(@"mac.menu.view.actualSize") action:@selector(showActualSize:) key:@""];

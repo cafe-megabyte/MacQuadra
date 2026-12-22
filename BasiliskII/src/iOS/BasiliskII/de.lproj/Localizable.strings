@@ -194,6 +194,7 @@
 "mac.menu.emulator.start" = "Starten";
 "mac.menu.emulator.restart" = "Neu starten …";
 "mac.menu.emulator.systemShortcuts" = "macOS-Kurzbefehle an Mac OS senden";
+"mac.menu.emulator.captureMouse" = "Maus im Vollbild einfangen";
 "mac.menu.view" = "Darstellung";
 "mac.menu.view.actualSize" = "Originalgröße";
 "mac.menu.view.doubleSize" = "Doppelte Größe";

@@ -17,8 +17,8 @@
 static const NSTimeInterval MouseSettleTime = 2.0 / 60.0;
 
 struct B2MouseAction {
-    enum { move, press, release } type;
-    int x, y;       // move
+    enum { move, moveBy, press, release } type;
+    int x, y;       // move, moveBy
     int button;     // press, release
 };
 
@@ -39,6 +39,11 @@ static const CGFloat MaxVideoWidth = 4088;
     NSTimeInterval nextMouseActionTime, nextMouseButtonTime;
     BOOL mouseActionsScheduled;
     int mouseX, mouseY;     // last location sent
+    // While the mouse is captured
+    NSPoint pointerLocation;        // where the last event has left the invisible macOS pointer
+    NSPoint centeredFromLocation;   // where it was before it was moved back to the center
+    BOOL pointerCentered;           // events from before that may still arrive
+    CGFloat mouseRestX, mouseRestY; // movement of less than an emulated pixel
 }
 
 - (instancetype)initWithFrame:(NSRect)frame {
@@ -184,9 +189,69 @@ static const CGFloat MaxVideoWidth = 4088;
     }
 }
 
+- (void)setMouseCaptured:(BOOL)mouseCaptured {
+    if (_mouseCaptured == mouseCaptured) {
+        return;
+    }
+    _mouseCaptured = mouseCaptured;
+    if (mouseCaptured) {
+        mouseRestX = mouseRestY = 0.0;
+        pointerCentered = NO;
+        pointerLocation = [self convertPoint:self.window.mouseLocationOutsideOfEventStream fromView:nil];
+        [self keepPointerInside];
+    }
+}
+
+// The pointer is moved back to the center long before it reaches an edge of the screen. It is not
+// disconnected from the mouse, so that it still works in Mission Control or other spaces.
+- (void)keepPointerInside {
+    NSRect bounds = self.bounds;
+    if (NSPointInRect(pointerLocation, NSInsetRect(bounds, bounds.size.width / 3.0, bounds.size.height / 3.0))) {
+        return;
+    }
+    centeredFromLocation = pointerLocation;
+    pointerLocation = NSMakePoint(floor(NSMidX(bounds)), floor(NSMidY(bounds)));
+    pointerCentered = YES;
+    NSPoint screenLocation = [self.window convertPointToScreen:[self convertPoint:pointerLocation toView:nil]];
+    CGWarpMouseCursorPosition(CGPointMake(screenLocation.x, NSMaxY(NSScreen.screens.firstObject.frame) - screenLocation.y));
+    CGAssociateMouseAndMouseCursorPosition(true);   // or macOS would ignore the mouse for a moment
+}
+
+- (void)forwardMouseMovement:(NSEvent *)event inVideoFrame:(CGRect)videoFrame {
+    NSPoint location = [self convertPoint:event.locationInWindow fromView:nil];
+    NSPoint origin = pointerLocation;
+    if (pointerCentered) {
+        CGFloat distance = hypot(location.x - pointerLocation.x, location.y - pointerLocation.y);
+        if (hypot(location.x - centeredFromLocation.x, location.y - centeredFromLocation.y) < distance) {
+            // This event is from before the pointer was moved to the center
+            origin = centeredFromLocation;
+            centeredFromLocation = location;
+        } else {
+            pointerCentered = NO;
+        }
+    }
+    if (NSEqualPoints(origin, pointerLocation)) {
+        pointerLocation = location;
+        [self keepPointerInside];
+    }
+
+    mouseRestX += (location.x - origin.x) * _screenSize.width / videoFrame.size.width;
+    mouseRestY += (origin.y - location.y) * _screenSize.height / videoFrame.size.height;
+    int x = (int)mouseRestX, y = (int)mouseRestY;
+    mouseRestX -= x;
+    mouseRestY -= y;
+    if (x != 0 || y != 0) {
+        [self addMouseAction:{B2MouseAction::moveBy, x, y, 0}];
+    }
+}
+
 - (void)forwardMouseLocation:(NSEvent *)event {
     CGRect videoFrame = [self videoFrame];
     if (![B2AppDelegate sharedInstance].emulatorRunning || CGRectIsEmpty(videoFrame)) {
+        return;
+    }
+    if (_mouseCaptured) {
+        [self forwardMouseMovement:event inVideoFrame:videoFrame];
         return;
     }
     NSPoint location = [self convertPoint:event.locationInWindow fromView:nil];
@@ -205,6 +270,9 @@ static const CGFloat MaxVideoWidth = 4088;
 - (void)addMouseAction:(B2MouseAction)action {
     if (action.type == B2MouseAction::move && !mouseActions.empty() && mouseActions.back().type == B2MouseAction::move) {
         mouseActions.back() = action;
+    } else if (action.type == B2MouseAction::moveBy && !mouseActions.empty() && mouseActions.back().type == B2MouseAction::moveBy) {
+        mouseActions.back().x += action.x;
+        mouseActions.back().y += action.y;
     } else {
         mouseActions.push_back(action);
     }
@@ -223,7 +291,7 @@ static const CGFloat MaxVideoWidth = 4088;
     while (!mouseActions.empty()) {
         B2MouseAction action = mouseActions.front();
         NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
-        NSTimeInterval time = action.type == B2MouseAction::move ? nextMouseActionTime : MAX(nextMouseActionTime, nextMouseButtonTime);
+        NSTimeInterval time = action.type == B2MouseAction::move || action.type == B2MouseAction::moveBy ? nextMouseActionTime : MAX(nextMouseActionTime, nextMouseButtonTime);
         if (now < time) {
             mouseActionsScheduled = YES;
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((time - now) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
@@ -241,6 +309,12 @@ static const CGFloat MaxVideoWidth = 4088;
                     nextMouseButtonTime = now + MouseSettleTime;
                 }
                 ADBMouseMoved(action.x, action.y);
+                break;
+            case B2MouseAction::moveBy:
+                ADBSetRelMouseMode(true);
+                ADBMouseMoved(action.x, action.y);
+                mouseX = mouseY = -1;
+                nextMouseButtonTime = now + MouseSettleTime;
                 break;
             case B2MouseAction::press:
                 ADBMouseDown(action.button);
