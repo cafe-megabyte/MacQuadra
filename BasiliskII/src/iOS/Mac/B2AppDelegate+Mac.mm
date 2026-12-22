@@ -210,13 +210,31 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 
 - (IBAction)toggleSystemShortcuts:(id)sender {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    BOOL capture = ![defaults boolForKey:B2SystemShortcutsDefaultsKey];
+    // Without the permission the setting has no effect yet, so choosing the command again asks for it again.
+    BOOL capture = B2MacKeyboard.canCaptureSystemShortcuts ? ![defaults boolForKey:B2SystemShortcutsDefaultsKey] : [self askForSystemShortcutsPermission];
     [defaults setBool:capture forKey:B2SystemShortcutsDefaultsKey];
-    if (capture) {
-        // Shows the system's request for the Accessibility permission if it is missing
-        AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)@{(__bridge NSString *)kAXTrustedCheckOptionPrompt: @YES});
-    }
     keyboard.capturesSystemShortcuts = capture;
+}
+
+// Since macOS 27.3 the system does not show a prompt of its own. The user has to add the app in System Settings.
+- (BOOL)askForSystemShortcutsPermission {
+    [B2MacKeyboard requestSystemShortcutsPermission];
+
+    NSString *appName = NSRunningApplication.currentApplication.localizedName;
+    NSString *message = L(@"mac.shortcuts.message.accessibility");
+    if (@available(macOS 27.3, *)) {
+        message = L(@"mac.shortcuts.message");
+    }
+    NSAlert *alert = [NSAlert new];
+    alert.messageText = L(@"mac.shortcuts.title");
+    alert.informativeText = [message stringByReplacingOccurrencesOfString:@"%@" withString:appName];
+    [alert addButtonWithTitle:L(@"mac.shortcuts.openSettings")];
+    [alert addButtonWithTitle:L(@"misc.cancel")];
+    if ([alert runModal] != NSAlertFirstButtonReturn) {
+        return NO;
+    }
+    [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"]];
+    return YES;
 }
 
 - (void)applicationDidBecomeActive:(NSNotification *)notification {
@@ -448,7 +466,9 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     if (item.action == @selector(restartEmulator:)) {
         item.title = self.emulatorRunning ? L(@"mac.menu.emulator.restart") : L(@"mac.menu.emulator.start");
     } else if (item.action == @selector(toggleSystemShortcuts:)) {
-        item.state = [[NSUserDefaults standardUserDefaults] boolForKey:B2SystemShortcutsDefaultsKey] ? NSControlStateValueOn : NSControlStateValueOff;
+        // A dash instead of the check mark means that the permission is still missing
+        BOOL capture = [[NSUserDefaults standardUserDefaults] boolForKey:B2SystemShortcutsDefaultsKey];
+        item.state = !capture ? NSControlStateValueOff : B2MacKeyboard.canCaptureSystemShortcuts ? NSControlStateValueOn : NSControlStateValueMixed;
     } else if (item.action == @selector(showActualSize:) || item.action == @selector(showDoubleSize:)) {
         return !self.isFullScreen && sharedScreenView.screenSize.width > 0;
     }

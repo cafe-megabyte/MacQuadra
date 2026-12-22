@@ -207,6 +207,10 @@
 "mac.restart.title" = "Restart the emulator?";
 "mac.restart.message" = "Mac OS is still running. Unsaved changes are lost and volumes may be damaged. If possible, choose Restart from the Special menu of the emulated Mac instead.";
 "mac.restart.anyway" = "Restart";
+"mac.shortcuts.title" = "MacQuadra needs permission from macOS";
+"mac.shortcuts.message" = "macOS passes on shortcuts such as Command-Space or Command-Tab only with this permission:\n\n1. In System Settings, under “Privacy & Security” > “System & App Protection Override”, click “+” and choose “%@”.\n2. Choose “Override System Protections”. Permission for selected apps only is not enough.\n3. Confirm the warnings and return here. If the shortcuts still do not arrive, restart %@.\n\nmacOS warns about far-reaching access. %@ uses it only to pass keyboard input on to Mac OS while its window is active.";
+"mac.shortcuts.message.accessibility" = "macOS passes on shortcuts such as Command-Space or Command-Tab only with permission. In System Settings, under “Privacy & Security”, allow “%@” to control your Mac, then return here.\n\n%@ uses this access only to pass keyboard input on to Mac OS while its window is active.";
+"mac.shortcuts.openSettings" = "Open System Settings";
 "mac.settings.title" = "Settings";
 "mac.settings.pending" = "Changes take effect the next time the emulator starts.";
 "mac.settings.start" = "Start Emulator";

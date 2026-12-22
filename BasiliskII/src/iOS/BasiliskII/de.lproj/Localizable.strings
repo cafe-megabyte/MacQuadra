@@ -207,6 +207,10 @@
 "mac.restart.title" = "Emulator neu starten?";
 "mac.restart.message" = "Mac OS läuft noch. Ungesicherte Änderungen gehen verloren und Volumes können beschädigt werden. Wählen Sie nach Möglichkeit im Menü „Spezial“ des emulierten Mac „Neustart“.";
 "mac.restart.anyway" = "Neu starten";
+"mac.shortcuts.title" = "MacQuadra braucht eine Freigabe von macOS";
+"mac.shortcuts.message" = "Kurzbefehle wie Befehl-Leertaste oder Befehl-Tab gibt macOS nur mit dieser Freigabe weiter:\n\n1. Klicken Sie in den Systemeinstellungen unter „Datenschutz & Sicherheit“ > „Umgehen von Schutzfunktionen für System und Apps“ auf „+“ und wählen Sie „%@“.\n2. Wählen Sie „Schutzfunktionen des Systems umgehen“. Eine Freigabe nur für einzelne Apps genügt nicht.\n3. Bestätigen Sie die Hinweise und kehren Sie hierher zurück. Falls die Kurzbefehle dann noch nicht ankommen, starten Sie %@ neu.\n\nmacOS warnt dabei vor weitreichendem Zugriff. %@ verwendet ihn nur, um Tastatureingaben an Mac OS weiterzugeben, solange sein Fenster aktiv ist.";
+"mac.shortcuts.message.accessibility" = "Kurzbefehle wie Befehl-Leertaste oder Befehl-Tab gibt macOS nur mit einer Freigabe weiter. Erlauben Sie „%@“ in den Systemeinstellungen unter „Datenschutz & Sicherheit“ die Steuerung des Mac und kehren Sie hierher zurück.\n\n%@ verwendet den Zugriff nur, um Tastatureingaben an Mac OS weiterzugeben, solange sein Fenster aktiv ist.";
+"mac.shortcuts.openSettings" = "Systemeinstellungen öffnen";
 "mac.settings.title" = "Einstellungen";
 "mac.settings.pending" = "Änderungen gelten ab dem nächsten Start des Emulators.";
 "mac.settings.start" = "Emulator starten";

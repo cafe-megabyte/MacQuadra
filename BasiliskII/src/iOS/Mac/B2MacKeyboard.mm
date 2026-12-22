@@ -190,14 +190,34 @@ static CGEventRef HandleTapEvent(CGEventTapProxy proxy, CGEventType type, CGEven
 
 #pragma mark - System shortcuts
 
+static BOOL CheckPermission(BOOL request)
+{
+    NSMutableDictionary *options = [NSMutableDictionary dictionary];
+    options[(__bridge NSString *)kAXTrustedCheckOptionPrompt] = @(request);
+    if (@available(macOS 27.3, *)) {
+        // Permission for selected apps only is not enough to receive all key events.
+        options[(__bridge NSString *)kAXTrustedCheckOptionTargetBundleIdentifier] = (__bridge NSString *)kAXTrustedCheckTargetAllApplications;
+    }
+    return AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)options);
+}
+
++ (BOOL)canCaptureSystemShortcuts {
+    return CheckPermission(NO);
+}
+
++ (void)requestSystemShortcutsPermission {
+    CheckPermission(YES);
+}
+
 - (void)updateEventTap {
-    if (!_capturesSystemShortcuts || !AXIsProcessTrusted()) {
+    if (!_capturesSystemShortcuts || !B2MacKeyboard.canCaptureSystemShortcuts) {
         [self removeEventTap];
         return;
     }
     if (eventTap == NULL && _active) {
         CGEventMask mask = CGEventMaskBit(kCGEventKeyDown) | CGEventMaskBit(kCGEventKeyUp) | CGEventMaskBit(kCGEventFlagsChanged);
-        eventTap = CGEventTapCreate(kCGHIDEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault, mask, HandleTapEvent, (__bridge void *)self);
+        // Taps at kCGHIDEventTap are reserved for the root user.
+        eventTap = CGEventTapCreate(kCGSessionEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault, mask, HandleTapEvent, (__bridge void *)self);
         if (eventTap == NULL) {
             NSLog(@"Could not create event tap for system shortcuts");
             return;
