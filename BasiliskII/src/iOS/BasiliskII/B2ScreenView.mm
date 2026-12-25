@@ -191,7 +191,8 @@ typedef struct {
     }
 
     if ([UIApplication sharedApplication].applicationState != UIApplicationStateActive && hasActiveScreenLayout) {
-        [self restoreActiveLayoutFrameIfNeeded];
+        // Keep the layers of the active layout. The frame belongs to Auto Layout: setting it here never settles
+        // when the system resizes the inactive window, e.g. for the portrait home screen of a foldable iPhone.
         return;
     }
 
@@ -521,7 +522,6 @@ typedef struct {
 - (void)updateConstraints {
     if ([UIApplication sharedApplication].applicationState != UIApplicationStateActive && hasActiveScreenLayout) {
         [self applyScreenViewConstraintsWantsMargins:activeLayoutWantsMargins];
-        [self restoreActiveLayoutFrameIfNeeded];
         [super updateConstraints];
         return;
     }
