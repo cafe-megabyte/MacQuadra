@@ -9,8 +9,7 @@
 #include "user_strings.h"
 #include "video.h"
 #include "debug.h"
-#import "B2ScreenView.h"
-#import "NSUserDefaults+B2Accessors.h"
+#import "video_modes_ios.h"
 
 // Mac Screen Width and Height
 uint32 MacScreenWidth;
@@ -30,26 +29,6 @@ static std::atomic_bool videoImageDeliveryPending(false);
 static void release_frame_buffer(void *info, const void *data, size_t size)
 {
     free((void *)data);
-}
-
-static bool size_matches(CGSize lhs, CGSize rhs)
-{
-    return (uint16)lhs.width == (uint16)rhs.width && (uint16)lhs.height == (uint16)rhs.height;
-}
-
-static video_depth video_depth_from_requested_depth(NSInteger requestedDepth)
-{
-    switch (requestedDepth) {
-        case 1:
-        case 2:
-        case 4:
-        case 8:
-        case 16:
-        case 32:
-            return DepthModeForPixelDepth((int)requestedDepth);
-        default:
-            return VDEPTH_32BIT;
-    }
 }
 
 // Add mode to list of supported modes
@@ -84,38 +63,6 @@ add_mode(const uint16 width, const uint16 height,
           width, height, depth, bits_from_depth(depth) ));
     
 	VideoModes.push_back(mode);
-}
-
-static bool video_mode_size_exists(const vector<CGSize> &sizes, CGSize size)
-{
-    vector<CGSize>::const_iterator i, end = sizes.end();
-    for (i = sizes.begin(); i != end; ++i) {
-        if (size_matches(*i, size)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static void add_video_mode_size(vector<CGSize> &sizes, CGSize size)
-{
-    if (size.width <= 0 || size.height <= 0 || video_mode_size_exists(sizes, size)) {
-        return;
-    }
-    sizes.push_back(size);
-}
-
-// Add the selected resolution plus fixed monitor resolutions. Other dynamic presets
-// are kept out of Mac OS because they are startup conveniences, not monitor modes.
-static vector<CGSize> mac_visible_video_mode_sizes(CGSize selected_size)
-{
-    vector<CGSize> sizes;
-    add_video_mode_size(sizes, CGSizeMake(640, 480));
-    add_video_mode_size(sizes, CGSizeMake(832, 624));
-    add_video_mode_size(sizes, CGSizeMake(1024, 768));
-    add_video_mode_size(sizes, CGSizeMake(1280, 1024));
-    add_video_mode_size(sizes, selected_size);
-    return sizes;
 }
 
 // Add modes for the Mac-visible resolution list at a given color depth.
@@ -368,12 +315,8 @@ bool VideoInit(bool classic)
     frame_skip = PrefsFindInt32("frameskip");
     [sharedScreenView reloadVideoModes];
 
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    NSInteger requestedDepth = [defaults integerForKey:@"videoDepth"];
-    video_depth init_depth = video_depth_from_requested_depth(requestedDepth);
-    NSString *videoSizeString = [defaults stringForKey:@"videoSize"];
-    NSString *videoSizePreset = [defaults b2VideoSizePreset];
-    CGSize init_size = videoSizePreset != nil ? [sharedScreenView videoSizeForPreset:videoSizePreset] : CGSizeFromString(videoSizeString);
+    video_depth init_depth = DepthModeForPixelDepth(configured_video_depth());
+    CGSize init_size = configured_video_size();
     vector<CGSize> macVisibleSizes = mac_visible_video_mode_sizes(init_size);
 
     add_standard_modes(VDEPTH_1BIT, macVisibleSizes);

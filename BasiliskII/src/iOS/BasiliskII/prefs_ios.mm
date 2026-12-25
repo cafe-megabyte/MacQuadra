@@ -80,11 +80,6 @@ void PrefsInit(const char *vmdir, int &argc, char **&argv)
         }
         defaultPrefs = nil;
     }
-
-#ifdef SHEEPSHAVER
-    // System specific initialization
-    prefs_init();
-#endif
 }
 
 
@@ -94,10 +89,6 @@ void PrefsInit(const char *vmdir, int &argc, char **&argv)
 
 void PrefsExit(void)
 {
-#ifdef SHEEPSHAVER
-    // System specific deinitialization
-    prefs_exit();
-#endif
     @autoreleasepool {
         defaults = nil;
         cachedPrefsStrings = nil;

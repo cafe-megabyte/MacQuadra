@@ -15,6 +15,11 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// The emulator core that is used from the next start of the emulated Mac on
+extern NSString * const B2EmulatorCoreDefaultsKey;
+extern NSString * const B2EmulatorCore68k;
+extern NSString * const B2EmulatorCorePPC;
+
 #if TARGET_OS_OSX
 // The AppKit side of this class lives in Mac/B2AppDelegate+Mac.mm
 @interface B2AppDelegate : NSObject <NSApplicationDelegate>
@@ -46,9 +51,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)startEmulator;
 - (void)terminateEmulator;
 - (void)backupPRAMOfRunningEmulator;
+- (void)terminateApplicationAfterEmulatorStopped;
 #if TARGET_OS_OSX
 - (void)initEmulator;
-- (void)stopEmulatorAndTerminateApplication;
 #else
 - (void)activateMainScreen;
 - (void)settingsPresentationDidBegin;

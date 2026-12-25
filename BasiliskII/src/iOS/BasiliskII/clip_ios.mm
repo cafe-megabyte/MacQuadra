@@ -35,12 +35,6 @@ typedef UIPasteboard HostPasteboard;
 #include "emul_op.h"
 #include "rom_patches.h"
 
-#if !TARGET_OS_OSX	// clashes with the Carbon headers behind Cocoa.h
-#define noErr basilisk_noErr
-#include "macos_util.h"
-#undef noErr
-#endif
-
 #undef DEBUG
 #define DEBUG 0
 #include "debug.h"

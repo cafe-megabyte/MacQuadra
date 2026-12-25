@@ -8,10 +8,9 @@
 #import <Carbon/Carbon.h>
 #import <IOKit/hidsystem/IOLLEvent.h>
 #include <bitset>
+#include "B2EmulatorCore.h"
 
 // Declared here because adb.h needs the emulator's own integer types
-extern void ADBKeyDown(int code);
-extern void ADBKeyUp(int code);
 
 static const int ADBKeyCapsLock = 0x39;
 
@@ -97,9 +96,9 @@ static CGEventRef HandleTapEvent(CGEventTapProxy proxy, CGEventType type, CGEven
     }
     capsLocked = locked;
     if (locked) {
-        ADBKeyDown(ADBKeyCapsLock);
+        B2ActiveCore->keyDown(ADBKeyCapsLock);
     } else {
-        ADBKeyUp(ADBKeyCapsLock);
+        B2ActiveCore->keyUp(ADBKeyCapsLock);
     }
 }
 
@@ -122,9 +121,9 @@ static CGEventRef HandleTapEvent(CGEventTapProxy proxy, CGEventType type, CGEven
     pressedKeys[keyCode] = down;
     BOOL isDown = [self isADBKeyDown:adbKeyCode];
     if (isDown && !wasDown) {
-        ADBKeyDown(adbKeyCode);
+        B2ActiveCore->keyDown(adbKeyCode);
     } else if (!isDown && wasDown) {
-        ADBKeyUp(adbKeyCode);
+        B2ActiveCore->keyUp(adbKeyCode);
     }
 }
 

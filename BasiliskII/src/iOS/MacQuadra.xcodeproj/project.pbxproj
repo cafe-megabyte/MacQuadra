@@ -187,6 +187,72 @@
 		A9170000300C00000000004C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 288C50181B9CADF900EA91F3 /* Localizable.strings */; };
 		A9170000300C00000000004D /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A91600022F00000000000001 /* AppIcon.icon */; };
 		A9170000300C00000000004E /* FileSharingIcon.rfork in Resources */ = {isa = PBXBuildFile; fileRef = 2815F18D300E304D0088B7DF /* FileSharingIcon.rfork */; };
+		A91700003010000000000002 /* sheepshaver_glue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000001 /* sheepshaver_glue.cpp */; };
+		A91700003010000000000004 /* ppc-dis.c in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000003 /* ppc-dis.c */; };
+		A91700003010000000000006 /* ieeefp.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000005 /* ieeefp.cpp */; };
+		A91700003010000000000008 /* mathlib.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000007 /* mathlib.cpp */; };
+		A9170000301000000000000A /* ppc-cpu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000009 /* ppc-cpu.cpp */; };
+		A9170000301000000000000C /* ppc-decode.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000000B /* ppc-decode.cpp */; };
+		A9170000301000000000000E /* ppc-execute.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000000D /* ppc-execute.cpp */; };
+		A91700003010000000000010 /* ppc-translate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000000F /* ppc-translate.cpp */; };
+		A91700003010000000000012 /* utils-cpuinfo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000011 /* utils-cpuinfo.cpp */; };
+		A91700003010000000000017 /* emul_op.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000016 /* emul_op.cpp */; };
+		A91700003010000000000019 /* ether.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000018 /* ether.cpp */; };
+		A9170000301000000000001B /* gfxaccel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000001A /* gfxaccel.cpp */; };
+		A9170000301000000000001D /* macos_util.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000001C /* macos_util.cpp */; };
+		A9170000301000000000001F /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000001E /* main.cpp */; };
+		A91700003010000000000021 /* name_registry.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000020 /* name_registry.cpp */; };
+		A91700003010000000000023 /* prefs_items.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000022 /* prefs_items.cpp */; };
+		A91700003010000000000025 /* rom_patches.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000024 /* rom_patches.cpp */; };
+		A91700003010000000000027 /* rsrc_patches.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000026 /* rsrc_patches.cpp */; };
+		A91700003010000000000029 /* serial.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000028 /* serial.cpp */; };
+		A9170000301000000000002B /* thunks.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000002A /* thunks.cpp */; };
+		A9170000301000000000002D /* timer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000002C /* timer.cpp */; };
+		A9170000301000000000002F /* user_strings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9170000301000000000002E /* user_strings.cpp */; };
+		A91700003010000000000031 /* video.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000030 /* video.cpp */; };
+		A91700003010000000000034 /* main_ppc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000033 /* main_ppc.cpp */; };
+		A91700003010000000000036 /* video_ppc.mm in Sources */ = {isa = PBXBuildFile; fileRef = A91700003010000000000035 /* video_ppc.mm */; };
+		A9170000301000000000003B /* adb.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48A18CB72C100FE7806 /* adb.cpp */; };
+		A9170000301000000000003C /* audio.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48B18CB72C100FE7806 /* audio.cpp */; };
+		A9170000301000000000003D /* cdrom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48C18CB72C100FE7806 /* cdrom.cpp */; };
+		A9170000301000000000003E /* disk.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F48D18CB72C100FE7806 /* disk.cpp */; };
+		A9170000301000000000003F /* extfs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49018CB72C100FE7806 /* extfs.cpp */; };
+		A91700003010000000000041 /* scsi.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49418CB72C100FE7806 /* scsi.cpp */; };
+		A91700003010000000000042 /* sony.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49718CB72C100FE7806 /* sony.cpp */; };
+		A91700003010000000000043 /* xpram.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F49A18CB72C100FE7806 /* xpram.cpp */; };
+		A91700003010000000000044 /* vm_alloc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 288C50131B9C6E8B00EA91F3 /* vm_alloc.cpp */; };
+		A91700003010000000000045 /* audio_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54418CB879400FE7806 /* audio_ios.cpp */; };
+		A91700003010000000000046 /* audio_ios_impl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 28B5C12418D27536006583B9 /* audio_ios_impl.cpp */; };
+		A91700003010000000000047 /* clip_ios.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54518CB879400FE7806 /* clip_ios.mm */; };
+		A91700003010000000000048 /* ether_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54618CB879400FE7806 /* ether_ios.cpp */; };
+		A91700003010000000000049 /* extfs_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F55C18CB8E0700FE7806 /* extfs_ios.cpp */; };
+		A9170000301000000000004A /* prefs_ios.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54818CB879400FE7806 /* prefs_ios.mm */; };
+		A9170000301000000000004B /* scsi_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54918CB879400FE7806 /* scsi_ios.cpp */; };
+		A9170000301000000000004C /* serial_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54A18CB879400FE7806 /* serial_ios.cpp */; };
+		A9170000301000000000004D /* sys_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F56C18CB92DA00FE7806 /* sys_ios.cpp */; };
+		A9170000301000000000004E /* timer_unix.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2822DA6818E6325500EE554D /* timer_unix.cpp */; };
+		A9170000301000000000004F /* user_strings_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54B18CB879400FE7806 /* user_strings_ios.cpp */; };
+		A91700003010000000000050 /* xpram_ios.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2898F54C18CB879400FE7806 /* xpram_ios.mm */; };
+		A91700003010000000000052 /* libppc_core.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A91700003010000000000051 /* libppc_core.a */; };
+		A91700003010000000000053 /* libppc_core.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A91700003010000000000051 /* libppc_core.a */; };
+		A91700003010000000000060 /* sbuf.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37AC19A6135500ADF203 /* sbuf.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000061 /* socket.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37B119A6135500ADF203 /* socket.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000062 /* tcp_input.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37B319A6135500ADF203 /* tcp_input.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000063 /* tftp.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37BB19A6135500ADF203 /* tftp.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000064 /* misc.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37AA19A6135500ADF203 /* misc.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000065 /* ip_icmp.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37A119A6135500ADF203 /* ip_icmp.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000066 /* tcp_output.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37B419A6135500ADF203 /* tcp_output.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000067 /* tcp_timer.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37B619A6135500ADF203 /* tcp_timer.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000068 /* mbuf.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37A819A6135500ADF203 /* mbuf.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000069 /* if.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD379F19A6135500ADF203 /* if.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A9170000301000000000006A /* slirp.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37AF19A6135500ADF203 /* slirp.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A9170000301000000000006B /* ip_output.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37A419A6135500ADF203 /* ip_output.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A9170000301000000000006C /* cksum.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD379A19A6135500ADF203 /* cksum.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A9170000301000000000006D /* tcp_subr.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37B519A6135500ADF203 /* tcp_subr.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A9170000301000000000006E /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD379C19A6135500ADF203 /* debug.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A9170000301000000000006F /* ip_input.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37A319A6135500ADF203 /* ip_input.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000070 /* bootp.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD379819A6135500ADF203 /* bootp.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
+		A91700003010000000000071 /* udp.c in Sources */ = {isa = PBXBuildFile; fileRef = 28AD37BD19A6135500ADF203 /* udp.c */; settings = {COMPILER_FLAGS = "-DHAVE_RESOLV_H"; }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -224,6 +290,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = 28B5C11B18D24B04006583B9;
 			remoteInfo = uae_cpu;
+		};
+		A9170000301000000000005D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A91700003010000000000054;
+			remoteInfo = ppc_core;
+		};
+		A9170000301000000000005F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2898F44618CB719600FE7806 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A91700003010000000000054;
+			remoteInfo = ppc_core;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -491,6 +571,37 @@
 		A9170000300D000000000003 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		A9170000300D000000000004 /* BuildNumber.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BuildNumber.xcconfig; sourceTree = "<group>"; };
 		A9170000300D000000000005 /* bump_build_number.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = bump_build_number.sh; sourceTree = "<group>"; };
+		A91700003010000000000001 /* sheepshaver_glue.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = sheepshaver_glue.cpp; sourceTree = "<group>"; };
+		A91700003010000000000003 /* ppc-dis.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = "ppc-dis.c"; sourceTree = "<group>"; };
+		A91700003010000000000005 /* ieeefp.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = ieeefp.cpp; path = src/mathlib/ieeefp.cpp; sourceTree = "<group>"; };
+		A91700003010000000000007 /* mathlib.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = mathlib.cpp; path = src/mathlib/mathlib.cpp; sourceTree = "<group>"; };
+		A91700003010000000000009 /* ppc-cpu.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "ppc-cpu.cpp"; path = "src/cpu/ppc/ppc-cpu.cpp"; sourceTree = "<group>"; };
+		A9170000301000000000000B /* ppc-decode.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "ppc-decode.cpp"; path = "src/cpu/ppc/ppc-decode.cpp"; sourceTree = "<group>"; };
+		A9170000301000000000000D /* ppc-execute.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "ppc-execute.cpp"; path = "src/cpu/ppc/ppc-execute.cpp"; sourceTree = "<group>"; };
+		A9170000301000000000000F /* ppc-translate.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "ppc-translate.cpp"; path = "src/cpu/ppc/ppc-translate.cpp"; sourceTree = "<group>"; };
+		A91700003010000000000011 /* utils-cpuinfo.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "utils-cpuinfo.cpp"; path = "src/utils/utils-cpuinfo.cpp"; sourceTree = "<group>"; };
+		A91700003010000000000013 /* genexec.pl */ = {isa = PBXFileReference; lastKnownFileType = text.script.perl; name = genexec.pl; path = src/cpu/ppc/genexec.pl; sourceTree = "<group>"; };
+		A91700003010000000000015 /* include */ = {isa = PBXFileReference; lastKnownFileType = folder; path = include; sourceTree = "<group>"; };
+		A91700003010000000000016 /* emul_op.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = emul_op.cpp; sourceTree = "<group>"; };
+		A91700003010000000000018 /* ether.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ether.cpp; sourceTree = "<group>"; };
+		A9170000301000000000001A /* gfxaccel.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = gfxaccel.cpp; sourceTree = "<group>"; };
+		A9170000301000000000001C /* macos_util.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = macos_util.cpp; sourceTree = "<group>"; };
+		A9170000301000000000001E /* main.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
+		A91700003010000000000020 /* name_registry.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = name_registry.cpp; sourceTree = "<group>"; };
+		A91700003010000000000022 /* prefs_items.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = prefs_items.cpp; sourceTree = "<group>"; };
+		A91700003010000000000024 /* rom_patches.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = rom_patches.cpp; sourceTree = "<group>"; };
+		A91700003010000000000026 /* rsrc_patches.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = rsrc_patches.cpp; sourceTree = "<group>"; };
+		A91700003010000000000028 /* serial.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = serial.cpp; sourceTree = "<group>"; };
+		A9170000301000000000002A /* thunks.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = thunks.cpp; sourceTree = "<group>"; };
+		A9170000301000000000002C /* timer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = timer.cpp; sourceTree = "<group>"; };
+		A9170000301000000000002E /* user_strings.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = user_strings.cpp; sourceTree = "<group>"; };
+		A91700003010000000000030 /* video.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = video.cpp; sourceTree = "<group>"; };
+		A91700003010000000000033 /* main_ppc.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = main_ppc.cpp; sourceTree = "<group>"; };
+		A91700003010000000000035 /* video_ppc.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = video_ppc.mm; sourceTree = "<group>"; };
+		A91700003010000000000037 /* ppc_core.exports */ = {isa = PBXFileReference; lastKnownFileType = text; path = ppc_core.exports; sourceTree = "<group>"; };
+		A91700003010000000000039 /* B2EmulatorCore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = B2EmulatorCore.h; sourceTree = "<group>"; };
+		A9170000301000000000003A /* video_modes_ios.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = video_modes_ios.h; sourceTree = "<group>"; };
+		A91700003010000000000051 /* libppc_core.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libppc_core.a; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -508,6 +619,7 @@
 				2854D53419AA4822001B7858 /* libresolv.dylib in Frameworks */,
 				28AD37D319A6769B00ADF203 /* MobileCoreServices.framework in Frameworks */,
 				284E59242744344F00E014B9 /* libslirp.a in Frameworks */,
+				A91700003010000000000052 /* libppc_core.a in Frameworks */,
 				28E000052F00000000000001 /* libz.tbd in Frameworks */,
 				2898F58918CCACD500FE7806 /* AudioToolbox.framework in Frameworks */,
 				2898F58618CCAC6C00FE7806 /* CoreAudio.framework in Frameworks */,
@@ -533,11 +645,19 @@
 			files = (
 				A9170000300C000000000044 /* libresolv.dylib in Frameworks */,
 				A9170000300C000000000045 /* libslirp.a in Frameworks */,
+				A91700003010000000000053 /* libppc_core.a in Frameworks */,
 				A9170000300C000000000046 /* libz.tbd in Frameworks */,
 				A9170000300C000000000047 /* AudioToolbox.framework in Frameworks */,
 				A9170000300C000000000048 /* CoreAudio.framework in Frameworks */,
 				A9170000300C000000000049 /* CoreGraphics.framework in Frameworks */,
 				A9170000300C00000000004A /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A91700003010000000000056 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -661,6 +781,7 @@
 				2898F44E18CB719600FE7806 /* MacQuadra.app */,
 				2898F47218CB719600FE7806 /* BasiliskIITests.xctest */,
 				284E59092744341800E014B9 /* libslirp.a */,
+				A91700003010000000000051 /* libppc_core.a */,
 				A9170000300C00000000000C /* MacQuadra.app */,
 			);
 			name = Products;
@@ -694,6 +815,7 @@
 				2832F4B23007B24A008C6B84 /* B2PrivateResourceURLs.example.h */,
 				28FA0B751CC829A900481FE8 /* B2Application.h */,
 				28FA0B761CC829A900481FE8 /* B2Application.mm */,
+				A91700003010000000000039 /* B2EmulatorCore.h */,
 				28621F1D19ABADC2009615FC /* UI */,
 				2898F54418CB879400FE7806 /* audio_ios.cpp */,
 				28B5C12518D27536006583B9 /* audio_ios_impl.h */,
@@ -710,6 +832,8 @@
 				2898F54B18CB879400FE7806 /* user_strings_ios.cpp */,
 				2898F54C18CB879400FE7806 /* xpram_ios.mm */,
 				2898F57118CBDB6400FE7806 /* video_ios.mm */,
+				A9170000301000000000003A /* video_modes_ios.h */,
+				A91700003010000000000038 /* PPC */,
 				2898F55A18CB8C0900FE7806 /* ios_main.mm */,
 				282FDBB918D50879006547A0 /* config.h */,
 				28B5C0F718D24206006583B9 /* sysdeps.h */,
@@ -763,6 +887,7 @@
 				288C500D1B9C6E8B00EA91F3 /* CrossPlatform */,
 				2898F56918CB928D00FE7806 /* Mac OS X */,
 				2898F4CE18CB74A600FE7806 /* uae_cpu */,
+				A91700003010000000000032 /* ppc */,
 				2898F4AE18CB747F00FE7806 /* include */,
 				28AD379719A6133700ADF203 /* slirp */,
 				2898F48A18CB72C100FE7806 /* adb.cpp */,
@@ -961,6 +1086,57 @@
 			path = Scripts;
 			sourceTree = "<group>";
 		};
+		A91700003010000000000014 /* kpx_cpu */ = {
+			isa = PBXGroup;
+			children = (
+				A91700003010000000000001 /* sheepshaver_glue.cpp */,
+				A91700003010000000000003 /* ppc-dis.c */,
+				A91700003010000000000005 /* ieeefp.cpp */,
+				A91700003010000000000007 /* mathlib.cpp */,
+				A91700003010000000000009 /* ppc-cpu.cpp */,
+				A9170000301000000000000B /* ppc-decode.cpp */,
+				A9170000301000000000000D /* ppc-execute.cpp */,
+				A9170000301000000000000F /* ppc-translate.cpp */,
+				A91700003010000000000011 /* utils-cpuinfo.cpp */,
+				A91700003010000000000013 /* genexec.pl */,
+			);
+			path = kpx_cpu;
+			sourceTree = "<group>";
+		};
+		A91700003010000000000032 /* ppc */ = {
+			isa = PBXGroup;
+			children = (
+				A91700003010000000000015 /* include */,
+				A91700003010000000000014 /* kpx_cpu */,
+				A91700003010000000000016 /* emul_op.cpp */,
+				A91700003010000000000018 /* ether.cpp */,
+				A9170000301000000000001A /* gfxaccel.cpp */,
+				A9170000301000000000001C /* macos_util.cpp */,
+				A9170000301000000000001E /* main.cpp */,
+				A91700003010000000000020 /* name_registry.cpp */,
+				A91700003010000000000022 /* prefs_items.cpp */,
+				A91700003010000000000024 /* rom_patches.cpp */,
+				A91700003010000000000026 /* rsrc_patches.cpp */,
+				A91700003010000000000028 /* serial.cpp */,
+				A9170000301000000000002A /* thunks.cpp */,
+				A9170000301000000000002C /* timer.cpp */,
+				A9170000301000000000002E /* user_strings.cpp */,
+				A91700003010000000000030 /* video.cpp */,
+			);
+			path = ppc;
+			sourceTree = "<group>";
+		};
+		A91700003010000000000038 /* PPC */ = {
+			isa = PBXGroup;
+			children = (
+				A91700003010000000000033 /* main_ppc.cpp */,
+				A91700003010000000000035 /* video_ppc.mm */,
+				A91700003010000000000037 /* ppc_core.exports */,
+			);
+			name = PPC;
+			path = ../PPC;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXLegacyTarget section */
@@ -1011,6 +1187,7 @@
 			dependencies = (
 				284E59262744344F00E014B9 /* PBXTargetDependency */,
 				28B5C12018D24B14006583B9 /* PBXTargetDependency */,
+				A9170000301000000000005C /* PBXTargetDependency */,
 			);
 			name = "MacQuadra iOS";
 			productName = BasiliskII;
@@ -1048,11 +1225,28 @@
 			dependencies = (
 				A9170000300C00000000005A /* PBXTargetDependency */,
 				A9170000300C00000000005C /* PBXTargetDependency */,
+				A9170000301000000000005E /* PBXTargetDependency */,
 			);
 			name = "MacQuadra Mac";
 			productName = "MacQuadra Mac";
 			productReference = A9170000300C00000000000C /* MacQuadra.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A91700003010000000000054 /* ppc_core */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A91700003010000000000057 /* Build configuration list for PBXNativeTarget "ppc_core" */;
+			buildPhases = (
+				A91700003010000000000055 /* Sources */,
+				A91700003010000000000056 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ppc_core;
+			productName = ppc_core;
+			productReference = A91700003010000000000051 /* libppc_core.a */;
+			productType = "com.apple.product-type.library.static";
 		};
 /* End PBXNativeTarget section */
 
@@ -1084,7 +1278,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 2898F44918CB719600FE7806 /* Build configuration list for PBXProject "BasiliskII" */;
+			buildConfigurationList = 2898F44918CB719600FE7806 /* Build configuration list for PBXProject "MacQuadra" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -1103,6 +1297,7 @@
 				2898F47118CB719600FE7806 /* BasiliskIITests */,
 				28B5C11B18D24B04006583B9 /* uae_cpu */,
 				284E59082744341800E014B9 /* slirp */,
+				A91700003010000000000054 /* ppc_core */,
 			);
 		};
 /* End PBXProject section */
@@ -1321,6 +1516,77 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A91700003010000000000055 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A91700003010000000000002 /* sheepshaver_glue.cpp in Sources */,
+				A91700003010000000000004 /* ppc-dis.c in Sources */,
+				A91700003010000000000006 /* ieeefp.cpp in Sources */,
+				A91700003010000000000008 /* mathlib.cpp in Sources */,
+				A9170000301000000000000A /* ppc-cpu.cpp in Sources */,
+				A9170000301000000000000C /* ppc-decode.cpp in Sources */,
+				A9170000301000000000000E /* ppc-execute.cpp in Sources */,
+				A91700003010000000000010 /* ppc-translate.cpp in Sources */,
+				A91700003010000000000012 /* utils-cpuinfo.cpp in Sources */,
+				A91700003010000000000017 /* emul_op.cpp in Sources */,
+				A91700003010000000000019 /* ether.cpp in Sources */,
+				A9170000301000000000001B /* gfxaccel.cpp in Sources */,
+				A9170000301000000000001D /* macos_util.cpp in Sources */,
+				A9170000301000000000001F /* main.cpp in Sources */,
+				A91700003010000000000021 /* name_registry.cpp in Sources */,
+				A91700003010000000000023 /* prefs_items.cpp in Sources */,
+				A91700003010000000000025 /* rom_patches.cpp in Sources */,
+				A91700003010000000000027 /* rsrc_patches.cpp in Sources */,
+				A91700003010000000000029 /* serial.cpp in Sources */,
+				A9170000301000000000002B /* thunks.cpp in Sources */,
+				A9170000301000000000002D /* timer.cpp in Sources */,
+				A9170000301000000000002F /* user_strings.cpp in Sources */,
+				A91700003010000000000031 /* video.cpp in Sources */,
+				A91700003010000000000034 /* main_ppc.cpp in Sources */,
+				A91700003010000000000036 /* video_ppc.mm in Sources */,
+				A9170000301000000000003B /* adb.cpp in Sources */,
+				A9170000301000000000003C /* audio.cpp in Sources */,
+				A9170000301000000000003D /* cdrom.cpp in Sources */,
+				A9170000301000000000003E /* disk.cpp in Sources */,
+				A9170000301000000000003F /* extfs.cpp in Sources */,
+				A91700003010000000000041 /* scsi.cpp in Sources */,
+				A91700003010000000000042 /* sony.cpp in Sources */,
+				A91700003010000000000043 /* xpram.cpp in Sources */,
+				A91700003010000000000044 /* vm_alloc.cpp in Sources */,
+				A91700003010000000000045 /* audio_ios.cpp in Sources */,
+				A91700003010000000000046 /* audio_ios_impl.cpp in Sources */,
+				A91700003010000000000047 /* clip_ios.mm in Sources */,
+				A91700003010000000000048 /* ether_ios.cpp in Sources */,
+				A91700003010000000000049 /* extfs_ios.cpp in Sources */,
+				A9170000301000000000004A /* prefs_ios.mm in Sources */,
+				A9170000301000000000004B /* scsi_ios.cpp in Sources */,
+				A9170000301000000000004C /* serial_ios.cpp in Sources */,
+				A9170000301000000000004D /* sys_ios.cpp in Sources */,
+				A9170000301000000000004E /* timer_unix.cpp in Sources */,
+				A9170000301000000000004F /* user_strings_ios.cpp in Sources */,
+				A91700003010000000000050 /* xpram_ios.mm in Sources */,
+				A91700003010000000000060 /* sbuf.c in Sources */,
+				A91700003010000000000061 /* socket.c in Sources */,
+				A91700003010000000000062 /* tcp_input.c in Sources */,
+				A91700003010000000000063 /* tftp.c in Sources */,
+				A91700003010000000000064 /* misc.c in Sources */,
+				A91700003010000000000065 /* ip_icmp.c in Sources */,
+				A91700003010000000000066 /* tcp_output.c in Sources */,
+				A91700003010000000000067 /* tcp_timer.c in Sources */,
+				A91700003010000000000068 /* mbuf.c in Sources */,
+				A91700003010000000000069 /* if.c in Sources */,
+				A9170000301000000000006A /* slirp.c in Sources */,
+				A9170000301000000000006B /* ip_output.c in Sources */,
+				A9170000301000000000006C /* cksum.c in Sources */,
+				A9170000301000000000006D /* tcp_subr.c in Sources */,
+				A9170000301000000000006E /* debug.c in Sources */,
+				A9170000301000000000006F /* ip_input.c in Sources */,
+				A91700003010000000000070 /* bootp.c in Sources */,
+				A91700003010000000000071 /* udp.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -1348,6 +1614,16 @@
 			isa = PBXTargetDependency;
 			target = 28B5C11B18D24B04006583B9 /* uae_cpu */;
 			targetProxy = A9170000300C00000000005B /* PBXContainerItemProxy */;
+		};
+		A9170000301000000000005C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A91700003010000000000054 /* ppc_core */;
+			targetProxy = A9170000301000000000005D /* PBXContainerItemProxy */;
+		};
+		A9170000301000000000005E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A91700003010000000000054 /* ppc_core */;
+			targetProxy = A9170000301000000000005F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1819,6 +2095,88 @@
 			};
 			name = Release;
 		};
+		A91700003010000000000058 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_ENABLE_MODULES = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 7V6H28ZHKW;
+				GCC_NO_COMMON_BLOCKS = NO;
+				GCC_OPTIMIZATION_LEVEL = 3;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREFIX_HEADER = "BasiliskII/BasiliskII-Prefix.pch";
+				GCC_STRICT_ALIASING = NO;
+				GCC_WARN_INHIBIT_ALL_WARNINGS = YES;
+				GENERATE_MASTER_OBJECT_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/PPC",
+					"$(SRCROOT)/../ppc/include",
+					"$(SRCROOT)/../ppc",
+					"$(SRCROOT)/../ppc/kpx_cpu/include",
+					"$(SRCROOT)/../ppc/kpx_cpu/src",
+					"$(SRCROOT)/../include",
+					"$(SRCROOT)/../CrossPlatform",
+					"$(SRCROOT)/../Unix",
+					"$(SRCROOT)/../slirp",
+					"$(SRCROOT)",
+					"$(SRCROOT)/BasiliskII",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				PRELINK_FLAGS = "-exported_symbols_list $(SRCROOT)/PPC/ppc_core.exports";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				USE_HEADERMAP = NO;
+				"VALID_ARCHS[sdk=macosx*]" = "arm64 x86_64";
+			};
+			name = Debug;
+		};
+		A91700003010000000000059 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_ENABLE_MODULES = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 7V6H28ZHKW;
+				GCC_NO_COMMON_BLOCKS = NO;
+				GCC_OPTIMIZATION_LEVEL = 3;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREFIX_HEADER = "BasiliskII/BasiliskII-Prefix.pch";
+				GCC_STRICT_ALIASING = NO;
+				GCC_WARN_INHIBIT_ALL_WARNINGS = YES;
+				GENERATE_MASTER_OBJECT_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/PPC",
+					"$(SRCROOT)/../ppc/include",
+					"$(SRCROOT)/../ppc",
+					"$(SRCROOT)/../ppc/kpx_cpu/include",
+					"$(SRCROOT)/../ppc/kpx_cpu/src",
+					"$(SRCROOT)/../include",
+					"$(SRCROOT)/../CrossPlatform",
+					"$(SRCROOT)/../Unix",
+					"$(SRCROOT)/../slirp",
+					"$(SRCROOT)",
+					"$(SRCROOT)/BasiliskII",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				PRELINK_FLAGS = "-exported_symbols_list $(SRCROOT)/PPC/ppc_core.exports";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				USE_HEADERMAP = NO;
+				"VALID_ARCHS[sdk=macosx*]" = "arm64 x86_64";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1831,7 +2189,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		2898F44918CB719600FE7806 /* Build configuration list for PBXProject "BasiliskII" */ = {
+		2898F44918CB719600FE7806 /* Build configuration list for PBXProject "MacQuadra" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				2898F48118CB719700FE7806 /* Debug */,
@@ -1872,6 +2230,15 @@
 			buildConfigurations = (
 				A9170000300C000000000054 /* Debug */,
 				A9170000300C000000000055 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A91700003010000000000057 /* Build configuration list for PBXNativeTarget "ppc_core" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A91700003010000000000058 /* Debug */,
+				A91700003010000000000059 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -20,7 +20,9 @@ using std::string;
 #undef DEBUG
 #define DEBUG 0
 #include "debug.h"
-#import "B2AppDelegate.h"
+#include "adb.h"
+#include "timer.h"
+#include "B2EmulatorCore.h"
 
 // Constants
 const char ROM_FILE_NAME[] = "ROM";
@@ -216,6 +218,10 @@ bool InitEmulator (void)
  *  Quit emulator
  */
 
+extern bool quit_program;
+extern void m68k_request_stop(void);
+extern void m68k_clear_stop_request(void);
+
 void QuitEmuNoExit()
 {
 	D(bug("QuitEmulator\n"));
@@ -259,18 +265,10 @@ void QuitEmuNoExit()
 
 void QuitEmulator(void)
 {
-#if TARGET_OS_OSX
 	// Mac OS was shut down. Leave the CPU loop first; the emulator thread then cleans up
-	// and terminates the application through the regular AppKit path.
-	[[B2AppDelegate sharedInstance] stopEmulatorAndTerminateApplication];
-#else
-	QuitEmuNoExit();
-    
-	// Stop run loop?
-	//[NSApp terminate: nil];
-    
-	exit(0);
-#endif
+	// and terminates the application.
+	m68k_request_stop();
+	B2MacDidShutDown();
 }
 
 
@@ -445,8 +443,7 @@ void ClearInterruptFlag(uint32 flag)
 
 void ErrorAlert(const char *text)
 {
-	NSLog(@"Error: %s", text);
-    [[B2AppDelegate sharedInstance] showAlertWithTitle:@(GetString(STR_ERROR_ALERT_TITLE)) message:@(text)];
+	B2ShowCoreAlert(GetString(STR_ERROR_ALERT_TITLE), text);
 }
 
 
@@ -456,8 +453,7 @@ void ErrorAlert(const char *text)
 
 void WarningAlert(const char *text)
 {
-    NSLog(@"Warning: %s", text);
-    [[B2AppDelegate sharedInstance] showAlertWithTitle:@(GetString(STR_WARNING_ALERT_TITLE)) message:@(text)];
+	B2ShowCoreAlert(GetString(STR_WARNING_ALERT_TITLE), text);
 }
 
 
@@ -470,3 +466,86 @@ bool ChoiceAlert(const char *text, const char *pos, const char *neg)
 	NSString *no = [NSString stringWithCString:neg encoding:NSUTF8StringEncoding];
 	return no != nil;
 }
+
+
+/*
+ *  Interface for the app
+ */
+
+static void core_load(const char *fileSharingPath)
+{
+	int argc = 0;
+	char **argv = NULL;
+	PrefsInit(fileSharingPath, argc, argv);
+	SysInit();
+}
+
+static void core_unload(void)
+{
+	SysExit();
+	PrefsExit();
+}
+
+static bool core_start(void)
+{
+	return InitEmulator();
+}
+
+static void core_run(void)
+{
+	quit_program = false;
+	Start680x0();
+}
+
+static void core_tick(bool secondElapsed)
+{
+	if (ROMVersion != ROM_VERSION_CLASSIC || HasMacStarted()) {
+		SetInterruptFlag(INTFLAG_60HZ);
+		TriggerInterrupt();
+	}
+
+	if (secondElapsed) {
+		WriteMacInt32(0x20c, TimerDateTime());
+
+		SetInterruptFlag(INTFLAG_1HZ);
+		TriggerInterrupt();
+	}
+}
+
+static uint8 apple_mode_for_configured_depth(void)
+{
+	switch ([[NSUserDefaults standardUserDefaults] integerForKey:@"videoDepth"]) {
+		case 1:
+			return 0x80;
+		case 2:
+			return 0x81;
+		case 4:
+			return 0x82;
+		case 8:
+			return 0x83;
+		case 16:
+			return 0x84;
+		case 32:
+		default:
+			return 0x85;
+	}
+}
+
+extern void BackupXPRAM(void);
+
+static void core_backup_pram(void)
+{
+	// Keep display PRAM aligned with the emulator setting across Mac OS restarts.
+	XPRAM[0x56] = 0x42; // 'B'
+	XPRAM[0x57] = 0x32; // '2'
+	XPRAM[0x58] = apple_mode_for_configured_depth();
+	XPRAM[0x59] = 0;
+	BackupXPRAM();
+}
+
+extern "C" const B2EmulatorCore B2Core68k = {
+	core_load, core_unload,
+	core_start, core_run, QuitEmuNoExit,
+	m68k_request_stop, m68k_clear_stop_request, core_tick, core_backup_pram,
+	ADBKeyDown, ADBKeyUp, ADBMouseDown, ADBMouseUp, ADBMouseMoved, ADBSetRelMouseMode
+};

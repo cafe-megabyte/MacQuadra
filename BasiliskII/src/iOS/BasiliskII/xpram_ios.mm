@@ -26,8 +26,16 @@
 #include "xpram.h"
 
 
-// XPRAM defaults key
+// XPRAM defaults key. The PowerPC core has NVRAM of another size and layout.
+#if POWERPC_ROM
+static NSString * XPRAM_KEY = @"xpram_data_ppc";
+#else
 static NSString * XPRAM_KEY = @"xpram_data";
+#endif
+
+// XPRAM as it was saved last
+static uint8 saved_xpram[XPRAM_SIZE];
+static bool saved_xpram_valid = false;
 
 /*
  *  Load XPRAM from user defaults
@@ -49,6 +57,18 @@ void SaveXPRAM(void) {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     NSData *xpramData = [NSData dataWithBytes:XPRAM length:XPRAM_SIZE];
     [defaults setObject:xpramData forKey:XPRAM_KEY];
+    memcpy(saved_xpram, xpramData.bytes, XPRAM_SIZE);
+    saved_xpram_valid = true;
+}
+
+
+/*
+ *  Save XPRAM to user defaults if it changed
+ */
+
+void BackupXPRAM(void) {
+    if (!saved_xpram_valid || memcmp(XPRAM, saved_xpram, XPRAM_SIZE) != 0)
+        SaveXPRAM();
 }
 
 
@@ -59,4 +79,5 @@ void SaveXPRAM(void) {
 void ZapPRAM(void) {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults removeObjectForKey:XPRAM_KEY];
+    saved_xpram_valid = false;
 }

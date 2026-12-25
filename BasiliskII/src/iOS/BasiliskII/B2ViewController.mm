@@ -16,7 +16,7 @@
 #import "B2TrackPad.h"
 #import "NSUserDefaults+B2Accessors.h"
 #include "sysdeps.h"
-#include "adb.h"
+#include "B2EmulatorCore.h"
 
 #ifdef __IPHONE_13_4
 @interface B2ViewController (PointerInteraction) <UIPointerInteractionDelegate>
@@ -916,11 +916,11 @@ typedef NS_ENUM(NSInteger, B2ResizeScaleMode) {
 }
 
 - (void)keyDown:(int)scancode {
-    ADBKeyDown(scancode);
+    B2ActiveCore->keyDown(scancode);
 }
 
 - (void)keyUp:(int)scancode {
-    ADBKeyUp(scancode);
+    B2ActiveCore->keyUp(scancode);
 }
 
 @end
@@ -940,9 +940,9 @@ typedef NS_ENUM(NSInteger, B2ResizeScaleMode) {
 
 - (UIPointerRegion *)pointerInteraction:(UIPointerInteraction *)interaction regionForRequest:(UIPointerRegionRequest *)request defaultRegion:(UIPointerRegion *)defaultRegion  API_AVAILABLE(ios(13.4)){
     if (request != nil && [B2AppDelegate sharedInstance].emulatorRunning) {
-        ADBSetRelMouseMode(false);
+        B2ActiveCore->setRelativeMouseMode(false);
         Point mouseLoc = [self mouseLocForCGPoint:request.location];
-        ADBMouseMoved(mouseLoc.h, mouseLoc.v);
+        B2ActiveCore->mouseMoved(mouseLoc.h, mouseLoc.v);
     }
     return defaultRegion;
 }

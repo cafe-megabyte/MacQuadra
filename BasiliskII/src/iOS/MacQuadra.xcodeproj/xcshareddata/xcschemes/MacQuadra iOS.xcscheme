@@ -17,7 +17,7 @@
                      BuildableIdentifier = "primary"
                      BlueprintIdentifier = "2898F44D18CB719600FE7806"
                      BuildableName = "MacQuadra.app"
-                     ReferencedContainer = "container:BasiliskII.xcodeproj">
+                     ReferencedContainer = "container:MacQuadra.xcodeproj">
                   </BuildableReference>
                </EnvironmentBuildable>
             </ActionContent>
@@ -34,7 +34,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "2898F44D18CB719600FE7806"
                BuildableName = "MacQuadra.app"
-               ReferencedContainer = "container:BasiliskII.xcodeproj">
+               ReferencedContainer = "container:MacQuadra.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -52,7 +52,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "2898F47118CB719600FE7806"
                BuildableName = "BasiliskIITests.xctest"
-               ReferencedContainer = "container:BasiliskII.xcodeproj">
+               ReferencedContainer = "container:MacQuadra.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -74,7 +74,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "2898F44D18CB719600FE7806"
             BuildableName = "MacQuadra.app"
-            ReferencedContainer = "container:BasiliskII.xcodeproj">
+            ReferencedContainer = "container:MacQuadra.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -90,7 +90,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "2898F44D18CB719600FE7806"
             BuildableName = "MacQuadra.app"
-            ReferencedContainer = "container:BasiliskII.xcodeproj">
+            ReferencedContainer = "container:MacQuadra.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

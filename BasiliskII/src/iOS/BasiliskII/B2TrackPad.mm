@@ -9,7 +9,7 @@
 #import "B2TrackPad.h"
 #import "B2AppDelegate.h"
 #include "sysdeps.h"
-#include "adb.h"
+#include "B2EmulatorCore.h"
 #import <AudioToolbox/AudioToolbox.h>
 
 #define TRACKPAD_ACCEL_N 1
@@ -122,8 +122,8 @@
 
     if (!CGPointEqualToPoint(touchLoc, previousTouchLoc)) {
         shouldClick = NO;
-        ADBSetRelMouseMode(true);
-        ADBMouseMoved((int)locDiff.x, (int)locDiff.y);
+        B2ActiveCore->setRelativeMouseMode(true);
+        B2ActiveCore->mouseMoved((int)locDiff.x, (int)locDiff.y);
     }
     
     previousTouchTime = event.timestamp;
@@ -205,7 +205,7 @@
     }
     pendingDragStart = NO;
     isDragging = YES;
-    ADBMouseDown(0);
+    B2ActiveCore->mouseDown(0);
 }
 
 - (void)beginDraggingFromSecondTap {
@@ -243,7 +243,7 @@
 - (void)stopDragging {
     isDragging = NO;
     shouldClick = NO;
-    ADBMouseUp(0);
+    B2ActiveCore->mouseUp(0);
 }
 
 - (void)handleForceClick:(UITouch *)touch {
@@ -267,12 +267,12 @@
     if (queuedClickCount == 0 || isDragging || pendingDragStart) return;
     queuedClickCount--;
     clickInProgress = YES;
-    ADBMouseDown(0);
+    B2ActiveCore->mouseDown(0);
     [self performSelector:@selector(finishQueuedClick) withObject:nil afterDelay:2.0/60.0];
 }
 
 - (void)finishQueuedClick {
-    ADBMouseUp(0);
+    B2ActiveCore->mouseUp(0);
     clickInProgress = NO;
     if (pendingDragStart) {
         [self performSelector:@selector(beginPendingDrag) withObject:nil afterDelay:2.0/60.0];
@@ -287,7 +287,7 @@
 }
 
 - (void)mouseUp {
-    ADBMouseUp(0);
+    B2ActiveCore->mouseUp(0);
 }
 
 @end

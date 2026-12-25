@@ -27,6 +27,9 @@
 #include "audio.h"
 #include "audio_defs.h"
 #include "audio_ios_impl.h"
+#if POWERPC_ROM
+#include "macos_util.h"
+#endif
 
 #undef DEBUG
 #undef DEBUG
@@ -66,25 +69,85 @@ static int16 clamp_to_int16(int32 value)
 	return (int16)value;
 }
 
-static void append_resampled_pcm16(const std::vector<int16> &source, uint32 sourceRate, std::vector<uint8> &out)
+// Samples of all channels of the source follow each other, like in the output
+static void append_resampled_pcm16(const std::vector<int16> &source, uint32 sourceRate, uint32 sourceChannels, std::vector<uint8> &out)
 {
 	const uint32 outputRate = AudioStatus.sample_rate >> 16;
 	const uint32 outputChannels = AudioStatus.channels;
-	if (source.empty() || sourceRate == 0 || outputRate == 0 || outputChannels == 0)
+	const uint32 sourceFrames = (uint32)(source.size() / sourceChannels);
+	if (sourceFrames == 0 || sourceRate == 0 || outputRate == 0 || outputChannels == 0)
 		return;
 
-	const uint32 outputSamples = std::max<uint32>(1, (uint32)(((uint64)source.size() * outputRate) / sourceRate));
+	const uint32 outputFrames = std::max<uint32>(1, (uint32)(((uint64)sourceFrames * outputRate) / sourceRate));
 	out.clear();
-	out.reserve((size_t)outputSamples * outputChannels * sizeof(int16));
+	out.reserve((size_t)outputFrames * outputChannels * sizeof(int16));
 
-	for (uint32 i = 0; i < outputSamples; i++) {
-		const uint32 sourceIndex = std::min<uint32>((uint32)(((uint64)i * sourceRate) / outputRate), (uint32)source.size() - 1);
-		const int16 sample = source[sourceIndex];
+	for (uint32 i = 0; i < outputFrames; i++) {
+		const uint32 sourceFrame = std::min<uint32>((uint32)(((uint64)i * sourceRate) / outputRate), sourceFrames - 1);
 		for (uint32 channel = 0; channel < outputChannels; channel++)
-			append_be_int16(out, sample);
+			append_be_int16(out, source[sourceFrame * sourceChannels + std::min(channel, sourceChannels - 1)]);
 	}
 }
 
+#if POWERPC_ROM
+/*
+ *  The startup sound of the PCI Power Macs is the resource 'beep' 0 ("Boot Beep Resource") of the ROM.
+ *  It was made for the sound DMA and starts with these fields:
+ *
+ *    uint32 offset of the DMA list
+ *    uint32 index of the sample rate
+ *    uint32 number of bytes to play
+ *    uint32 address of the samples (16 bit, stereo) in the ROM, which ends at 4 GB
+ */
+
+static const uint8 *find_rom_resource(uint32 type, uint16 id, uint32 *size)
+{
+	const uint32 table = read_be32(ROMBaseHost + 0x1a);
+	if (table > ROM_SIZE - 16)
+		return NULL;
+	const uint32 maskSize = ROMBaseHost[table + 5];					// Each entry starts with a combination mask
+	const uint32 headerSize = read_be16(ROMBaseHost + table + 8);	// In front of the data
+	if (headerSize != 8 && headerSize != 12)
+		return NULL;
+
+	uint32 offset = read_be32(ROMBaseHost + table);
+	for (int count = 0; offset != 0 && offset < ROM_SIZE - 0x200 && count < 10000; count++) {
+		const uint8 *entry = ROMBaseHost + offset + maskSize;		// Next entry, data, type, ID, name
+		const uint32 data = read_be32(entry + 4);
+		if (read_be32(entry + 8) == type && read_be16(entry + 12) == id) {
+			if (data < headerSize || data >= ROM_SIZE)
+				return NULL;
+			const uint8 *header = ROMBaseHost + data - headerSize;
+			*size = (headerSize == 12 ? read_be32(header + 4) : read_be32(header) & 0xffffff) - headerSize;
+			return *size <= ROM_SIZE - data ? ROMBaseHost + data : NULL;
+		}
+		offset = read_be32(entry);
+	}
+	return NULL;
+}
+
+static bool decode_rom_startup_sound(std::vector<uint8> &out)
+{
+	static const uint32 sampleRates[] = {44100, 29400, 22050, 17640, 14700, 11025, 8820, 7350};
+
+	uint32 size = 0;
+	const uint8 *resource = find_rom_resource(FOURCC('b','e','e','p'), 0, &size);
+	if (resource == NULL || size < 16)
+		return false;
+
+	const uint32 rateIndex = read_be32(resource + 4);
+	const uint32 byteCount = read_be32(resource + 8);
+	const uint32 start = read_be32(resource + 12) + ROM_SIZE - (uint32)(resource - ROMBaseHost);
+	if (rateIndex >= sizeof(sampleRates) / sizeof(sampleRates[0]) || start > size || byteCount > size - start)
+		return false;
+
+	std::vector<int16> samples(byteCount / 4 * 2);
+	for (size_t i = 0; i < samples.size(); i++)
+		samples[i] = (int16)read_be16(resource + start + i * 2);
+	append_resampled_pcm16(samples, sampleRates[rateIndex], 2, out);
+	return !out.empty();
+}
+#else
 static const uint8 *find_easc_startup_sound_header(uint32 *soundSize)
 {
 	static const uint8 soundResourcePrefix[] = {
@@ -198,9 +261,17 @@ static bool decode_easc_compressed_sound(const uint8 *header, uint32 dataSize, s
 		packet += 15;
 	}
 
-	append_resampled_pcm16(sourceSamples, sampleRate, out);
+	append_resampled_pcm16(sourceSamples, sampleRate, 1, out);
 	return !out.empty();
 }
+
+static bool decode_rom_startup_sound(std::vector<uint8> &out)
+{
+	uint32 dataSize = 0;
+	const uint8 *header = find_easc_startup_sound_header(&dataSize);
+	return decode_easc_compressed_sound(header, dataSize, out);
+}
+#endif
 
 void audio_play_rom_startup_sound(void)
 {
@@ -208,11 +279,8 @@ void audio_play_rom_startup_sound(void)
 		return;
 	}
 
-	uint32 eascDataSize = 0;
-	const uint8 *eascHeader = find_easc_startup_sound_header(&eascDataSize);
 	std::vector<uint8> pcm;
-	bool decoded = decode_easc_compressed_sound(eascHeader, eascDataSize, pcm);
-	if (decoded)
+	if (decode_rom_startup_sound(pcm))
 		audio_play_startup_sound(pcm.data(), (int)(pcm.size() / ((AudioStatus.sample_size / 8) * AudioStatus.channels)));
 }
 

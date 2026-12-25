@@ -8,7 +8,7 @@
 #import <QuartzCore/QuartzCore.h>
 
 #include "sysdeps.h"
-#include "adb.h"
+#include "B2EmulatorCore.h"
 
 #include <deque>
 
@@ -302,26 +302,26 @@ static const CGFloat MaxVideoWidth = 4088;
         mouseActions.pop_front();
         switch (action.type) {
             case B2MouseAction::move:
-                ADBSetRelMouseMode(false);
+                B2ActiveCore->setRelativeMouseMode(false);
                 if (action.x != mouseX || action.y != mouseY) {
                     mouseX = action.x;
                     mouseY = action.y;
                     nextMouseButtonTime = now + MouseSettleTime;
                 }
-                ADBMouseMoved(action.x, action.y);
+                B2ActiveCore->mouseMoved(action.x, action.y);
                 break;
             case B2MouseAction::moveBy:
-                ADBSetRelMouseMode(true);
-                ADBMouseMoved(action.x, action.y);
+                B2ActiveCore->setRelativeMouseMode(true);
+                B2ActiveCore->mouseMoved(action.x, action.y);
                 mouseX = mouseY = -1;
                 nextMouseButtonTime = now + MouseSettleTime;
                 break;
             case B2MouseAction::press:
-                ADBMouseDown(action.button);
+                B2ActiveCore->mouseDown(action.button);
                 nextMouseActionTime = now + MouseSettleTime;
                 break;
             case B2MouseAction::release:
-                ADBMouseUp(action.button);
+                B2ActiveCore->mouseUp(action.button);
                 nextMouseActionTime = now + MouseSettleTime;
                 break;
         }

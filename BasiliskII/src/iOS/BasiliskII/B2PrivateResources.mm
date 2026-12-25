@@ -14,8 +14,16 @@
 #import "B2PrivateResourceURLs.h"
 #endif
 
-#ifndef B2_PRIVATE_ROM_ZIP_URL
-#define B2_PRIVATE_ROM_ZIP_URL nil
+#ifdef B2_PRIVATE_ROM_ZIP_URL
+#error B2_PRIVATE_ROM_ZIP_URL is now B2_PRIVATE_ROM_ZIP_URL_68K. Rename it in B2PrivateResourceURLs.h and add B2_PRIVATE_ROM_ZIP_URL_PPC, see B2PrivateResourceURLs.example.h.
+#endif
+
+#ifndef B2_PRIVATE_ROM_ZIP_URL_68K
+#define B2_PRIVATE_ROM_ZIP_URL_68K nil
+#endif
+
+#ifndef B2_PRIVATE_ROM_ZIP_URL_PPC
+#define B2_PRIVATE_ROM_ZIP_URL_PPC nil
 #endif
 
 #ifndef B2_PRIVATE_DISK_ZIP_URL
@@ -25,7 +33,8 @@
 typedef void (^B2ZipProgressHandler)(int64_t receivedBytes, int64_t expectedBytes);
 
 typedef NS_ENUM(NSInteger, B2PrivateResourceKind) {
-    B2PrivateResourceKindROM,
+    B2PrivateResourceKindROM68K,
+    B2PrivateResourceKindROMPPC,
     B2PrivateResourceKindDisk,
 };
 
@@ -309,25 +318,41 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
         self->_preparationActive = NO;
         if (completion) completion();
     };
-    if ([self configureExistingResourceForKind:B2PrivateResourceKindROM]) {
-        if ([self configureExistingResourceForKind:B2PrivateResourceKindDisk]) {
-            return NO;
+    NSMutableArray<NSNumber *> *missingKinds = [NSMutableArray new];
+    for (NSNumber *kind in @[@(B2PrivateResourceKindROM68K), @(B2PrivateResourceKindROMPPC), @(B2PrivateResourceKindDisk)]) {
+        if (![self configureExistingResourceForKind:(B2PrivateResourceKind)kind.integerValue] && ![self canSkipKind:(B2PrivateResourceKind)kind.integerValue]) {
+            [missingKinds addObject:kind];
         }
-        _preparationActive = YES;
-        [self prepareKind:B2PrivateResourceKindDisk fromViewController:viewController completion:finish];
-        return YES;
+    }
+    if (missingKinds.count == 0) {
+        return NO;
     }
 
     _preparationActive = YES;
-    [self prepareKind:B2PrivateResourceKindROM fromViewController:viewController completion:^{
-        [self prepareKind:B2PrivateResourceKindDisk fromViewController:viewController completion:finish];
-    }];
+    [self prepareKinds:missingKinds fromViewController:viewController completion:finish];
     return YES;
+}
+
+- (void)prepareKinds:(NSArray<NSNumber *> *)kinds fromViewController:(B2PresentationHost *)viewController completion:(dispatch_block_t)completion
+{
+    if (kinds.count == 0) {
+        completion();
+        return;
+    }
+    [self prepareKind:(B2PrivateResourceKind)kinds.firstObject.integerValue fromViewController:viewController completion:^{
+        [self prepareKinds:[kinds subarrayWithRange:NSMakeRange(1, kinds.count - 1)] fromViewController:viewController completion:completion];
+    }];
+}
+
+// The PowerPC ROM is optional: without a URL the app works as before
+- (BOOL)canSkipKind:(B2PrivateResourceKind)kind
+{
+    return kind == B2PrivateResourceKindROMPPC && [self urlStringForKind:kind].length == 0;
 }
 
 - (BOOL)allRequiredResourcesConfigured
 {
-    return [self configuredResourceExistsForKind:B2PrivateResourceKindROM] && [self configuredResourceExistsForKind:B2PrivateResourceKindDisk];
+    return [self configuredResourceExistsForKind:B2PrivateResourceKindROM68K] && [self configuredResourceExistsForKind:B2PrivateResourceKindDisk];
 }
 
 - (void)prepareKind:(B2PrivateResourceKind)kind fromViewController:(B2PresentationHost *)viewController completion:(dispatch_block_t)completion
@@ -352,7 +377,7 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
         return YES;
     }
 
-    NSString *fileName = [self firstFileNameInDocumentsWithExtensions:[self extensionsForKind:kind]];
+    NSString *fileName = [self firstFileNameInDocumentsForKind:kind];
     if (fileName == nil) {
         return NO;
     }
@@ -364,7 +389,7 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
 - (BOOL)configuredResourceExistsForKind:(B2PrivateResourceKind)kind
 {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    id value = [defaults objectForKey:(kind == B2PrivateResourceKindROM) ? @"rom" : @"disk"];
+    id value = [defaults objectForKey:[self defaultsKeyForKind:kind]];
     NSArray *values = [value isKindOfClass:[NSArray class]] ? value : (value ? @[value] : @[]);
     for (NSString *path in values) {
         if (![path isKindOfClass:[NSString class]] || path.length == 0) {
@@ -379,14 +404,15 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
     return NO;
 }
 
-- (NSString *)firstFileNameInDocumentsWithExtensions:(NSSet<NSString *> *)extensions
+- (NSString *)firstFileNameInDocumentsForKind:(B2PrivateResourceKind)kind
 {
+    NSSet<NSString *> *extensions = [self extensionsForKind:kind];
     NSArray<NSString *> *fileNames = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:[[B2AppDelegate sharedInstance] documentsPath] error:nil];
     for (NSString *fileName in fileNames) {
         if ([extensions containsObject:fileName.pathExtension.lowercaseString]) {
             NSString *fullPath = [[[B2AppDelegate sharedInstance] documentsPath] stringByAppendingPathComponent:fileName];
             BOOL isDirectory = NO;
-            if ([[NSFileManager defaultManager] fileExistsAtPath:fullPath isDirectory:&isDirectory] && !isDirectory) {
+            if ([[NSFileManager defaultManager] fileExistsAtPath:fullPath isDirectory:&isDirectory] && !isDirectory && [self fileAtPath:fullPath matchesKind:kind]) {
                 return fileName;
             }
         }
@@ -394,22 +420,52 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
     return nil;
 }
 
+// Both ROMs share the extension; the machine number in the header is 7 for Power Macs with a Toolbox ROM
+- (BOOL)fileAtPath:(NSString *)path matchesKind:(B2PrivateResourceKind)kind
+{
+    if (kind == B2PrivateResourceKindDisk) {
+        return YES;
+    }
+    NSFileHandle *file = [NSFileHandle fileHandleForReadingAtPath:path];
+    NSData *header = [file readDataOfLength:10];
+    [file closeFile];
+    BOOL isPPC = header.length == 10 && ((const uint8_t *)header.bytes)[8] == 0x07;
+    return isPPC == (kind == B2PrivateResourceKindROMPPC);
+}
+
+- (NSString *)defaultsKeyForKind:(B2PrivateResourceKind)kind
+{
+    switch (kind) {
+        case B2PrivateResourceKindROM68K: return @"rom";
+        case B2PrivateResourceKindROMPPC: return @"romppc";
+        case B2PrivateResourceKindDisk: return @"disk";
+    }
+}
+
 - (NSSet<NSString *> *)extensionsForKind:(B2PrivateResourceKind)kind
 {
-    if (kind == B2PrivateResourceKindROM) {
-        return [NSSet setWithObject:@"rom"];
+    if (kind == B2PrivateResourceKindDisk) {
+        return [NSSet setWithArray:@[@"img", @"dsk", @"hd", @"disk"]];
     }
-    return [NSSet setWithArray:@[@"img", @"dsk", @"hd", @"disk"]];
+    return [NSSet setWithObject:@"rom"];
 }
 
 - (NSString *)urlStringForKind:(B2PrivateResourceKind)kind
 {
-    return (kind == B2PrivateResourceKindROM) ? B2_PRIVATE_ROM_ZIP_URL : B2_PRIVATE_DISK_ZIP_URL;
+    switch (kind) {
+        case B2PrivateResourceKindROM68K: return B2_PRIVATE_ROM_ZIP_URL_68K;
+        case B2PrivateResourceKindROMPPC: return B2_PRIVATE_ROM_ZIP_URL_PPC;
+        case B2PrivateResourceKindDisk: return B2_PRIVATE_DISK_ZIP_URL;
+    }
 }
 
 - (NSString *)displayNameForKind:(B2PrivateResourceKind)kind
 {
-    return (kind == B2PrivateResourceKindROM) ? L(@"privateResources.romFile") : L(@"privateResources.diskImage");
+    switch (kind) {
+        case B2PrivateResourceKindROM68K: return L(@"privateResources.romFile");
+        case B2PrivateResourceKindROMPPC: return L(@"privateResources.romFilePPC");
+        case B2PrivateResourceKindDisk: return L(@"privateResources.diskImage");
+    }
 }
 
 - (NSString *)downloadFileNameForKind:(B2PrivateResourceKind)kind url:(NSURL *)url
@@ -419,7 +475,11 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
         fileName = fileName.stringByDeletingPathExtension;
     }
     if (fileName.length == 0) {
-        fileName = (kind == B2PrivateResourceKindROM) ? @"Quadra.ROM" : @"System 7.6.1.img";
+        switch (kind) {
+            case B2PrivateResourceKindROM68K: fileName = @"Quadra.ROM"; break;
+            case B2PrivateResourceKindROMPPC: fileName = @"PowerMac.ROM"; break;
+            case B2PrivateResourceKindDisk: fileName = @"System 7.6.1.img"; break;
+        }
     }
     return fileName;
 }
@@ -427,11 +487,7 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
 - (void)configureFileName:(NSString *)fileName forKind:(B2PrivateResourceKind)kind
 {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    if (kind == B2PrivateResourceKindROM) {
-        [defaults setObject:fileName forKey:@"rom"];
-    } else {
-        [defaults setObject:@[fileName] forKey:@"disk"];
-    }
+    [defaults setObject:(kind == B2PrivateResourceKindDisk) ? @[fileName] : fileName forKey:[self defaultsKeyForKind:kind]];
 }
 
 - (void)showMissingURLAlertForKind:(B2PrivateResourceKind)kind fromViewController:(B2PresentationHost *)viewController completion:(dispatch_block_t)completion
@@ -482,6 +538,9 @@ static uint32_t B2ReadUInt32LE(const uint8_t *bytes)
                 dismiss(^{
                     if (success) {
                         [self configureFileName:fileName forKind:kind];
+                    } else if (kind == B2PrivateResourceKindROMPPC) {
+                        // Not needed to boot the 68k Mac, so do not interrupt; the next launch tries again
+                        NSLog(@"Could not download PowerPC ROM: %@", error.localizedDescription);
                     } else {
                         [[B2AppDelegate sharedInstance] showAlertWithTitle:LX(@"privateResources.download.error.title", [self displayNameForKind:kind]) message:error.localizedDescription];
                     }

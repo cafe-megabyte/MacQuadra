@@ -114,8 +114,13 @@
 "settings.net.interface.udptunnel" = "tunnel over UDP";
 "settings.net.interface.none" = "None";
 "settings.net.interface.help" = "Use slirp to connect the emulated Macintosh to the internet, or tunnel to connect to other instances of BasiliskII running on the same network.";
+"settings.net.interface.help.ppc" = "Use slirp to connect the emulated Macintosh to the internet, or tunnel to connect to other instances of BasiliskII running on the same network. The UDP tunnel is only available with the 68k core.";
 "settings.net.udpport.title" = "UDP Port";
 
+"settings.misc.core" = "Emulator Core";
+"settings.misc.core.68k" = "Motorola 68k";
+"settings.misc.core.ppc" = "PowerPC";
+"settings.misc.core.help" = "Applies at the next start. Both cores use the same volumes.";
 "settings.misc.modelid" = "Mac Model";
 "settings.misc.modelid.5" = "Mac IIci";
 "settings.misc.modelid.14" = "Quadra 900";
@@ -153,6 +158,7 @@
 "dir.rename.error" = "Could not rename %@";
 
 "privateResources.romFile" = "ROM file";
+"privateResources.romFilePPC" = "PowerPC ROM file";
 "privateResources.diskImage" = "disk image";
 "privateResources.download.error.title" = "Could not download %@";
 "privateResources.missingURL.title" = "Missing private resource";

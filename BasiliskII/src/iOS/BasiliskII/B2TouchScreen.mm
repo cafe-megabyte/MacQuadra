@@ -10,7 +10,7 @@
 #import "B2ScreenView.h"
 #import "B2AppDelegate.h"
 #include "sysdeps.h"
-#include "adb.h"
+#include "B2EmulatorCore.h"
 
 @implementation B2TouchScreen
 {
@@ -49,7 +49,7 @@
         }
         return;
     }
-    ADBSetRelMouseMode(false);
+    B2ActiveCore->setRelativeMouseMode(false);
 }
 
 - (Point)mouseLocForCGPoint:(CGPoint)point {
@@ -62,12 +62,12 @@
 }
 
 - (void)mouseDown {
-    ADBMouseDown(0);
+    B2ActiveCore->mouseDown(0);
     mouseButtonIsDown = YES;
 }
 
 - (void)mouseUp {
-    ADBMouseUp(0);
+    B2ActiveCore->mouseUp(0);
     mouseButtonIsDown = NO;
 }
 
@@ -125,7 +125,7 @@
 
 - (void)moveMouseToTouchPoint:(CGPoint)touchLoc {
     Point mouseLoc = [self mouseLocForCGPoint:touchLoc];
-    ADBMouseMoved(mouseLoc.h, mouseLoc.v);
+    B2ActiveCore->mouseMoved(mouseLoc.h, mouseLoc.v);
 }
 
 - (void)startDraggingAtTouchPoint:(CGPoint)touchLoc {

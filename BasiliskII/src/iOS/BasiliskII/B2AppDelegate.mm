@@ -17,28 +17,15 @@
 #import "KBKeyboardView.h"
 #endif
 
-#include "sysdeps.h"
-#include "sys.h"
-#include "main.h"
+#include "B2EmulatorCore.h"
 
-#include "cpu_emulation.h"
+#include "sysdeps.h"
 #include "macos_util_ios.h"
-#include "prefs.h"
-#include "rom_patches.h"
-#include "timer.h"
-#include "xpram.h"
-#include "video.h"
 
 #include <mach/mach.h>
 #include <mach/mach_time.h>
 #include <pthread.h>
 #include <sys/xattr.h>
-
-extern bool quit_program;
-#if TARGET_OS_OSX
-extern void m68k_request_stop(void);
-extern void m68k_clear_stop_request(void);
-#endif
 
 static NSMutableSet *hiddenExtFSFiles = nil;
 #if !TARGET_OS_OSX
@@ -47,6 +34,9 @@ static NSString * const B2KeyboardLayoutsReadmeFileName = @"README.txt";
 static NSString * const B2FileSharingDirectoryName = @"File Sharing";
 static NSString * const B2FileSharingDirectoryBookmarkDefaultsKey = @"fileSharingDirectoryBookmark";
 static NSString * const B2FileSharingDirectoryDisplayNameDefaultsKey = @"fileSharingDirectoryDisplayName";
+NSString * const B2EmulatorCoreDefaultsKey = @"core";
+NSString * const B2EmulatorCore68k = @"68k";
+NSString * const B2EmulatorCorePPC = @"ppc";
 static NSString * const B2CustomIconFileName = @"Icon\r";
 static BOOL coldRestartRequestedForMacReset = NO;
 // Set to true to open the screen-size editor at launch without booting the emulator.
@@ -88,34 +78,6 @@ static void B2InstallDefaultFileSharingIconAtPath(NSString *fileSharingPath)
 
     B2HideIconFileAtPath(iconPath);
     B2SetFinderFlagsAtPath(fileSharingPath, 0x0500);
-}
-
-static uint8_t B2AppleModeForConfiguredVideoDepth(void)
-{
-    switch ([[NSUserDefaults standardUserDefaults] integerForKey:@"videoDepth"]) {
-        case 1:
-            return 0x80;
-        case 2:
-            return 0x81;
-        case 4:
-            return 0x82;
-        case 8:
-            return 0x83;
-        case 16:
-            return 0x84;
-        case 32:
-        default:
-            return 0x85;
-    }
-}
-
-static void B2SyncDisplayXPRAMToConfiguredVideoDepth(void)
-{
-    // Keep display PRAM aligned with the emulator setting across Mac OS restarts.
-    XPRAM[0x56] = 0x42; // 'B'
-    XPRAM[0x57] = 0x32; // '2'
-    XPRAM[0x58] = B2AppleModeForConfiguredVideoDepth();
-    XPRAM[0x59] = 0;
 }
 
 bool ShouldHideExtFSFile(const char *path) {
@@ -168,11 +130,24 @@ extern "C" void B2RequestColdRestartOnMacReset(void)
     coldRestartRequestedForMacReset = YES;
 }
 
-extern "C" bool B2ConsumeColdRestartOnMacReset(void)
+static bool B2ConsumeColdRestartOnMacReset(void)
 {
     BOOL requested = coldRestartRequestedForMacReset;
     coldRestartRequestedForMacReset = NO;
     return requested;
+}
+
+const B2EmulatorCore *B2ActiveCore = &B2Core68k;
+
+extern "C" void B2MacDidShutDown(void)
+{
+    [[B2AppDelegate sharedInstance] terminateApplicationAfterEmulatorStopped];
+}
+
+extern "C" void B2ShowCoreAlert(const char *title, const char *text)
+{
+    NSLog(@"%s: %s", title, text);
+    [[B2AppDelegate sharedInstance] showAlertWithTitle:@(title) message:@(text)];
 }
 
 @interface B2AppDelegate ()
@@ -189,6 +164,7 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
 - (BOOL)directoryExistsAtURL:(NSURL *)url;
 - (NSString *)displayNameForFileSharingDirectoryURL:(NSURL *)url;
 - (void)stopAccessingFileSharingDirectory;
+- (const B2EmulatorCore *)configuredCore;
 
 @end
 
@@ -196,9 +172,8 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
 {
     NSTimer *redrawTimer, *pramTimer;
     NSThread *emulThread, *tickThread;
-    thread_t emulMachThread;
+    BOOL coreLoaded;
     NSTimeInterval redrawDelay;
-    NSData *lastPRAM;
     NSMutableArray *videoModes;
     BOOL settingsRequested;
     BOOL settingsPresentationScheduled;
@@ -207,10 +182,8 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
     BOOL screenSizeEditorPresented;
     NSURL *activeFileSharingDirectoryURL;
     BOOL activeFileSharingDirectoryIsSecurityScoped;
-#if TARGET_OS_OSX
     BOOL stopRequested;
     BOOL terminateApplicationAfterStop;
-#endif
 }
 
 + (instancetype)sharedInstance {
@@ -661,12 +634,10 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
 }
 
 - (void)reinitStoppedEmulator {
-#if TARGET_OS_OSX
-    // The Mac app keeps the emulator running; it picks up the new folder on the next start.
+    // A running emulator picks up the new folder on the next start.
     if (emulThread != nil) {
         return;
     }
-#endif
     [self initEmulator];
 }
 
@@ -752,11 +723,17 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
     NSString *fileSharingPath = [self prepareFileSharingDirectoryForEmulator];
     chdir(documentsPath.fileSystemRepresentation);
     
-    // init things
-    int argc = 0;
-    char **argv = NULL;
-    PrefsInit(fileSharingPath.fileSystemRepresentation, argc, argv);
-    SysInit();
+    if (coreLoaded) {
+        B2ActiveCore->unload();
+    }
+    B2ActiveCore = self.configuredCore;
+    B2ActiveCore->load(fileSharingPath.fileSystemRepresentation);
+    coreLoaded = YES;
+}
+
+- (const B2EmulatorCore *)configuredCore {
+    NSString *core = [[NSUserDefaults standardUserDefaults] stringForKey:B2EmulatorCoreDefaultsKey];
+    return [core isEqualToString:B2EmulatorCorePPC] ? &B2CorePPC : &B2Core68k;
 }
 
 - (void)startEmulator {
@@ -771,8 +748,6 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
         [self prepareSnapshotsAndStartEmulator];
     }];
 }
-
-#if TARGET_OS_OSX
 
 // Asks the emulator thread to leave the CPU loop and waits until it has cleaned up. The thread is
 // never killed: Darwin does not allow terminating the kernel thread behind a pthread.
@@ -792,7 +767,7 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
     NSDate *timeout = [NSDate dateWithTimeIntervalSinceNow:5.0];
     while (![thread isFinished] && timeout.timeIntervalSinceNow > 0) {
         if (_emulatorRunning) {
-            m68k_request_stop();
+            B2ActiveCore->requestStop();
         }
         usleep(5000);
     }
@@ -808,56 +783,31 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
 }
 
 // Called on the emulator thread when Mac OS was shut down.
-- (void)stopEmulatorAndTerminateApplication {
+- (void)terminateApplicationAfterEmulatorStopped {
     terminateApplicationAfterStop = YES;
     stopRequested = YES;
-    m68k_request_stop();
 }
 
 - (void)finishStoppedEmulator {
-    [self pramBackup];
-    QuitEmuNoExit();
+    [self stopCore];
     [self initEmulator];
     emulThread = nil;
     dispatch_async(dispatch_get_main_queue(), ^{
         if (self->terminateApplicationAfterStop) {
+#if TARGET_OS_OSX
             [NSApp terminate:nil];
+#else
+            exit(0);
+#endif
         }
     });
 }
 
-#else
-
-- (void)terminateEmulator {
-    if (!_emulatorRunning || emulMachThread == THREAD_NULL) {
-        return;
-    }
-
-    kern_return_t error = thread_suspend(emulMachThread);
-    if (error != KERN_SUCCESS) {
-        NSLog(@"%s - thread_suspend() failed, returned %d", __PRETTY_FUNCTION__, error);
-    }
-
-    _emulatorRunning = NO;
-    [self updateSettingsModalInPresentation];
-
-    error = thread_terminate(emulMachThread);
-    if (error != KERN_SUCCESS) {
-        NSLog(@"%s - thread_terminate() failed, returned %d", __PRETTY_FUNCTION__, error);
-    }
-
+- (void)stopCore {
     [self pramBackup];
-    QuitEmuNoExit();
-    [self initEmulator];
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [sharedScreenView updateImage:nil];
-    });
-
-    emulThread = nil;
-    emulMachThread = THREAD_NULL;
+    B2ActiveCore->stop();
+    coreLoaded = NO;
 }
-
-#endif
 
 - (void)prepareSnapshotsAndStartEmulator {
     if (emulThread != nil || snapshotPreparationInProgress) {
@@ -916,7 +866,9 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
             dispatch_semaphore_signal(semaphore);
         }];
     });
-    dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);
+    // The main thread may already wait for the emulator to stop
+    while (!stopRequested && dispatch_semaphore_wait(semaphore, dispatch_time(DISPATCH_TIME_NOW, 50 * NSEC_PER_MSEC)) != 0) {
+    }
 #endif
 }
 
@@ -924,11 +876,13 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
     // create threads and timer
     if (emulThread == nil) {
         [self initExtFS:self.fileSharingPath];
-#if TARGET_OS_OSX
+        if (B2ActiveCore != self.configuredCore) {
+            [self initEmulator];
+        }
         stopRequested = NO;
-        m68k_clear_stop_request();
-#endif
+        B2ActiveCore->clearStopRequest();
         emulThread = [[NSThread alloc] initWithTarget:self selector:@selector(emulThread) object:nil];
+        emulThread.stackSize = 8 * 1024 * 1024; // The PowerPC core calls itself recursively
         if (tickThread == nil || [tickThread isFinished]) {
             tickThread = [[NSThread alloc] initWithTarget:self selector:@selector(tickThread) object:nil];
         }
@@ -942,25 +896,16 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
     }
 }
 
-- (void)deinitEmulator {
-    [self stopAccessingFileSharingDirectory];
-    SysExit();
-    PrefsExit();
-}
-
 - (void)emulThread {
     @autoreleasepool {
-        emulMachThread = mach_thread_self();
         BOOL tickThreadStarted = NO;
 
         for (;;) {
-            if (!InitEmulator()) {
+            if (!B2ActiveCore->start()) {
                 NSLog(@"Could not init emulator");
+                coreLoaded = NO;
+                [self initEmulator];
                 emulThread = nil;
-                tickThread = nil;
-#if TARGET_OS_OSX
-                [self initEmulator];    // InitEmulator() closed the preferences when it failed
-#endif
                 dispatch_async(dispatch_get_main_queue(), ^{
 #if TARGET_OS_OSX
                     [self showSettings:nil];
@@ -983,25 +928,25 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
                 }
             }
 
-            quit_program = false;
-            Start680x0();
+            B2ActiveCore->run();
             _emulatorRunning = NO;
             [self updateSettingsModalInPresentation];
 
-#if TARGET_OS_OSX
             usleep(2 * 16667);  // the tick thread may still be writing to Mac memory
             if (stopRequested) {
                 B2ConsumeColdRestartOnMacReset();
                 [self finishStoppedEmulator];
                 return;
             }
-#endif
 
             if (B2ConsumeColdRestartOnMacReset()) {
-                [self pramBackup];
-                QuitEmuNoExit();
+                [self stopCore];
                 [self prepareForEmulatorRestartSynchronously];
                 [self initEmulator];
+                if (stopRequested) {
+                    emulThread = nil;
+                    return;
+                }
                 continue;
             }
 
@@ -1041,18 +986,11 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
             continue;
         }
 
-        if (ROMVersion != ROM_VERSION_CLASSIC || HasMacStarted() ) {
-            SetInterruptFlag(INTFLAG_60HZ);
-            TriggerInterrupt();
-        }
-        
-        if (ticks++ == 60) {
+        const bool secondElapsed = ++ticks >= 60;
+        if (secondElapsed) {
             ticks = 0;
-            WriteMacInt32(0x20c, TimerDateTime());
-            
-            SetInterruptFlag(INTFLAG_1HZ);
-            TriggerInterrupt();
         }
+        B2ActiveCore->tick(secondElapsed);
         
         mach_wait_until(mach_absolute_time() + tick_time);
     }
@@ -1082,11 +1020,7 @@ extern "C" bool B2ConsumeColdRestartOnMacReset(void)
 
 - (void)pramBackup {
     @synchronized (self) {
-        B2SyncDisplayXPRAMToConfiguredVideoDepth();
-        if (lastPRAM == nil || (lastPRAM.length == XPRAM_SIZE && memcmp(XPRAM, lastPRAM.bytes, XPRAM_SIZE) != 0)) {
-            lastPRAM = [NSData dataWithBytes:XPRAM length:XPRAM_SIZE];
-            SaveXPRAM();
-        }
+        B2ActiveCore->backupPRAM();
     }
 }
 

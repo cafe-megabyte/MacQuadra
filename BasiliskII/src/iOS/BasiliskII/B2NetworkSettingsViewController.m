@@ -7,6 +7,7 @@
 //
 
 #import "B2NetworkSettingsViewController.h"
+#import "B2AppDelegate.h"
 
 @interface B2NetworkSettingsViewController () <UITextFieldDelegate>
 
@@ -38,7 +39,8 @@
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    return L(@"settings.net.interface.help");
+    NSString *core = [[NSUserDefaults standardUserDefaults] stringForKey:B2EmulatorCoreDefaultsKey];
+    return [core isEqualToString:B2EmulatorCorePPC] ? L(@"settings.net.interface.help.ppc") : L(@"settings.net.interface.help");
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {

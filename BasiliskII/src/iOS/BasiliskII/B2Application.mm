@@ -9,7 +9,7 @@
 #import "B2Application.h"
 #import "B2AppDelegate.h"
 #import "sysdeps.h"
-#import "adb.h"
+#import "B2EmulatorCore.h"
 
 static int8_t usb_to_adb_scancode[] = {
     -1, -1, -1, -1, 0, 11, 8, 2, 14, 3, 5, 4, 34, 38, 40, 37,
@@ -163,8 +163,8 @@ static NSDictionary<NSString *, NSNumber *> *B2KeyCommandUSBKeyCodes(void) API_A
 
     int scancode = usb_to_adb_scancode[keycode];
     if (scancode >= 0) {
-        ADBKeyDown(scancode);
-        ADBKeyUp(scancode);
+        B2ActiveCore->keyDown(scancode);
+        B2ActiveCore->keyUp(scancode);
     }
 }
 
@@ -184,19 +184,19 @@ static NSDictionary<NSString *, NSNumber *> *B2KeyCommandUSBKeyCodes(void) API_A
     if (scancode == 57) {
         // caps lock
         if (keyDown && !physicalCapsLocked) {
-            ADBKeyDown(scancode);
+            B2ActiveCore->keyDown(scancode);
             physicalCapsLocked = YES;
         } else if (keyDown && physicalCapsLocked) {
-            ADBKeyUp(scancode);
+            B2ActiveCore->keyUp(scancode);
             physicalCapsLocked = NO;
         }
         return YES;
     } else if (scancode >= 0) {
         if (keyDown) {
             [self updateCapsLockStatusForKey:key];
-            ADBKeyDown(scancode);
+            B2ActiveCore->keyDown(scancode);
         } else {
-            ADBKeyUp(scancode);
+            B2ActiveCore->keyUp(scancode);
         }
         return YES;
     }
@@ -217,10 +217,10 @@ static NSDictionary<NSString *, NSNumber *> *B2KeyCommandUSBKeyCodes(void) API_A
                 physicalCapsLocked = currentCapsLock;
                 if (physicalCapsLocked) {
                     NSLog(@"locking caps");
-                    ADBKeyDown(57);
+                    B2ActiveCore->keyDown(57);
                 } else {
                     NSLog(@"unlocking caps");
-                    ADBKeyUp(57);
+                    B2ActiveCore->keyUp(57);
                 }
             }
         }

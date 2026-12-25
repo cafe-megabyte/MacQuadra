@@ -17,7 +17,7 @@
                      BuildableIdentifier = "primary"
                      BlueprintIdentifier = "A9170000300C00000000004F"
                      BuildableName = "MacQuadra.app"
-                     ReferencedContainer = "container:BasiliskII.xcodeproj">
+                     ReferencedContainer = "container:MacQuadra.xcodeproj">
                   </BuildableReference>
                </EnvironmentBuildable>
             </ActionContent>
@@ -34,7 +34,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A9170000300C00000000004F"
                BuildableName = "MacQuadra.app"
-               ReferencedContainer = "container:BasiliskII.xcodeproj">
+               ReferencedContainer = "container:MacQuadra.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -63,7 +63,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A9170000300C00000000004F"
             BuildableName = "MacQuadra.app"
-            ReferencedContainer = "container:BasiliskII.xcodeproj">
+            ReferencedContainer = "container:MacQuadra.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -79,7 +79,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A9170000300C00000000004F"
             BuildableName = "MacQuadra.app"
-            ReferencedContainer = "container:BasiliskII.xcodeproj">
+            ReferencedContainer = "container:MacQuadra.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

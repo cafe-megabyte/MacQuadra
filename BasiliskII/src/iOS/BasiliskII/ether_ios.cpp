@@ -178,7 +178,7 @@ bool ether_init(void) {
 
 	// Do nothing if no Ethernet device specified
 	const char *name = PrefsFindString("ether");
-	if (name == NULL)
+	if (name == NULL || strcmp(name, "none") == 0)
 		return false;
 
 	// Determine Ethernet device type
@@ -321,10 +321,12 @@ void ether_exit(void) {
 		close(slirp_input_fds[0]);
 	if (slirp_input_fds[1] >= 0)
 		close(slirp_input_fds[1]);
+	slirp_input_fds[0] = slirp_input_fds[1] = -1;
 
 	// Close slirp output buffer
 	if (slirp_output_fd > 0)
 		close(slirp_output_fd);
+	slirp_output_fd = -1;
 
 #if STATISTICS
 	// Show statistics

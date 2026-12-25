@@ -103,12 +103,15 @@ private enum Files {
         return values?.isDirectory == true && values?.isPackage != true
     }
 
-    static func isROM(_ url: URL) -> Bool {
+    static func isROM(_ url: URL, forPPC ppc: Bool) -> Bool {
         guard let file = try? FileHandle(forReadingFrom: url),
               let header = try? file.read(upToCount: 10), header.count == 10 else {
             return false
         }
         let version = UInt16(header[8]) << 8 | UInt16(header[9])
+        if ppc {
+            return header[8] == 0x07
+        }
         return version == 0x0276 || version == 0x067c
     }
 }
@@ -590,6 +593,7 @@ private struct NetworkSettings: View {
     @AppStorage("ether") private var ether = "slirp"
     @AppStorage("udptunnel") private var udpTunnel = false
     @AppStorage("udpport") private var udpPort = 6066
+    @AppStorage(B2EmulatorCoreDefaultsKey) private var core = B2EmulatorCore68k
 
     var body: some View {
         Form {
@@ -603,7 +607,7 @@ private struct NetworkSettings: View {
                     TextField(localized("settings.net.udpport.title"), value: port, format: .number.grouping(.never))
                 }
             } footer: {
-                Text(localized("settings.net.interface.help")).foregroundStyle(.secondary)
+                Text(localized(core == B2EmulatorCorePPC ? "settings.net.interface.help.ppc" : "settings.net.interface.help")).foregroundStyle(.secondary)
             }
         }
     }
@@ -625,34 +629,32 @@ private struct NetworkSettings: View {
 // MARK: - Memory and machine
 
 private struct MachineSettings: View {
+    @AppStorage(B2EmulatorCoreDefaultsKey) private var core = B2EmulatorCore68k
     @AppStorage("modelid") private var modelID = 14
     @AppStorage("cpu") private var cpu = 4
     @AppStorage("fpu") private var fpu = true
     @AppStorage("ramsize") private var ramSize = 512 * 1024 * 1024
-    @AppStorage("rom") private var rom = "ROM"
+    @AppStorage("rom") private var rom68k = "ROM"
+    @AppStorage("romppc") private var romPPC = ""
 
     var body: some View {
         Form {
             Section {
-                Picker(localized("settings.misc.modelid"), selection: $modelID) {
-                    Text(localized("settings.misc.modelid.5")).tag(5)
-                    Text(localized("settings.misc.modelid.14")).tag(14)
-                    if modelID != 5 && modelID != 14 {
-                        Text("\(modelID)").tag(modelID)
-                    }
+                Picker(localized("settings.misc.core"), selection: $core) {
+                    Text(localized("settings.misc.core.68k")).tag(B2EmulatorCore68k)
+                    Text(localized("settings.misc.core.ppc")).tag(B2EmulatorCorePPC)
                 }
-                Picker(localized("settings.misc.cpu"), selection: $cpu) {
-                    ForEach([2, 3, 4], id: \.self) { Text(localized("settings.misc.cpu.\($0)")).tag($0) }
-                }
-                // The 68040 has a built-in FPU
-                Toggle(localized("settings.misc.fpu"), isOn: Binding(get: { fpu || cpu == 4 }, set: { fpu = $0 }))
-                    .disabled(cpu == 4)
+            } footer: {
+                Text(localized("settings.misc.core.help")).foregroundStyle(.secondary)
+            }
+            if !usesPPC {
+                model
             }
             Section(localized("settings.misc.memory")) {
                 TextField(localized("settings.misc.ramsize.customize.placeholder"), value: ramMegabytes, format: .number.grouping(.never))
                 LabeledContent(localized("settings.misc.rom")) {
                     HStack {
-                        Text((rom as NSString).lastPathComponent)
+                        Text(((usesPPC ? romPPC : rom68k) as NSString).lastPathComponent)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Button(localized("mac.settings.choose"), action: chooseROM)
@@ -662,14 +664,39 @@ private struct MachineSettings: View {
         }
     }
 
+    private var usesPPC: Bool { core == B2EmulatorCorePPC }
+
+    /// Model, CPU and FPU only apply to the 68k core.
+    private var model: some View {
+        Section {
+            Picker(localized("settings.misc.modelid"), selection: $modelID) {
+                Text(localized("settings.misc.modelid.5")).tag(5)
+                Text(localized("settings.misc.modelid.14")).tag(14)
+                if modelID != 5 && modelID != 14 {
+                    Text("\(modelID)").tag(modelID)
+                }
+            }
+            Picker(localized("settings.misc.cpu"), selection: $cpu) {
+                ForEach([2, 3, 4], id: \.self) { Text(localized("settings.misc.cpu.\($0)")).tag($0) }
+            }
+            // The 68040 has a built-in FPU
+            Toggle(localized("settings.misc.fpu"), isOn: Binding(get: { fpu || cpu == 4 }, set: { fpu = $0 }))
+                .disabled(cpu == 4)
+        }
+    }
+
     private var ramMegabytes: Binding<Int> {
         Binding { ramSize / (1024 * 1024) } set: { ramSize = min(max($0, 1), 512) * 1024 * 1024 }
     }
 
     private func chooseROM() {
         guard let url = Files.choose() else { return }
-        if Files.isROM(url) {
-            rom = Files.storedPath(url)
+        if Files.isROM(url, forPPC: usesPPC) {
+            if usesPPC {
+                romPPC = Files.storedPath(url)
+            } else {
+                rom68k = Files.storedPath(url)
+            }
         } else {
             B2AppDelegate.shared.showAlert(withTitle: url.lastPathComponent, message: localized("mac.settings.rom.invalid"))
         }
