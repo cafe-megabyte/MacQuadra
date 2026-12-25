@@ -1,8 +1,8 @@
 # MacQuadra 
 
-MacQuadra is an iOS-focused fork of Basilisk II, tuned for running classic 68k Macintosh software on iPhone and iPad. It also has a native Mac app.
+MacQuadra is an iOS-focused fork of Basilisk II, tuned for running classic Macintosh software on iPhone and iPad. It also has a native Mac app. Both apps contain two emulator cores: Motorola 68k (Basilisk II) and PowerPC (SheepShaver).
 
-The repository still contains the original Basilisk II and SheepShaver source trees, but the active work in this fork is the iOS Basilisk II app in:
+The repository still contains the original Basilisk II source tree, but the active work in this fork is the app project in:
 ```text
 BasiliskII/src/iOS
 ```
@@ -12,6 +12,7 @@ Code changes are made fully by AI.
 
 ## What this fork adds
 
+- **Switch between a 68k and a PowerPC Macintosh** in the settings; both use the same disk images
 - **Play sound at startup decoded from ROM file**
 - Automatic emulator boot once a ROM and boot disk are available in the file system
 - Optional private ZIP download URLs for a ROM file and disk image with on-the-fly inflate
@@ -34,9 +35,20 @@ Code changes are made fully by AI.
 - App Icon for Light and Dark
 - New default settings
 
+### 68k and PowerPC
+
+Choose the *Emulator Core* under *Memory & Misc* in the settings. The change applies at the next start, also after *Restart* in the Finder. 68k is the default.
+
+- Each core has its own ROM file. The PowerPC core is tested with System 7.6.1 and a Power Macintosh ROM with the checksum `96CD923D`.
+- Both cores share the RAM size, volumes, display and sound settings. Mac model and CPU type apply only to 68k, as does the UDP tunnel.
+- The PowerPC core is an interpreter without a JIT compiler.
+- The PowerPC core needs Open Transport in Mac OS for network access.
+
+The PowerPC core is in `BasiliskII/src/ppc`, its connection to the apps in `BasiliskII/src/iOS/PPC`. The target `ppc_core` builds it as a static library that exports only its interface (`B2EmulatorCore.h`), because both cores use the same names for many functions.
+
 ### Mac app
 
-The `MacQuadra Mac` target is a native AppKit app that shares the emulator core and most of the platform code with the iOS app.
+The `MacQuadra Mac` target is a native AppKit app that shares the emulator cores and most of the platform code with the iOS app.
 
 - **All keyboard input goes to the emulated Mac**, including shortcuts such as Command-Q, Command-W, Command-H or Command-M. To quit, choose *Shut Down* in Mac OS or *Quit MacQuadra* in the menu bar.
 - Combinations of the Fn/Globe key and a letter or digit stay with macOS, for example Fn-F for full screen. Fn-Comma opens the settings.
@@ -58,7 +70,7 @@ To use the emulator you need your own legally obtained Macintosh ROM image and a
 - macOS with Xcode
 - An Apple development team for device builds
 - iOS/iPadOS 27 or later for the iOS app, macOS 27 or later for the Mac app
-- A compatible 68k Macintosh ROM file, usually `.rom`
+- A compatible 68k Macintosh ROM file, usually `.rom`, and a Power Macintosh ROM file for the PowerPC core
 - A bootable classic Mac OS disk image, for example `.img`, `.dsk`, `.hd`, or `.disk`
 
 ## Building
@@ -66,7 +78,7 @@ To use the emulator you need your own legally obtained Macintosh ROM image and a
 Open the iOS project in Xcode:
 
 ```sh
-open BasiliskII/src/iOS/BasiliskII.xcodeproj
+open BasiliskII/src/iOS/MacQuadra.xcodeproj
 ```
 
 Then select the `MacQuadra iOS` scheme and build for an iPhone or iPad device.
@@ -98,20 +110,23 @@ cp BasiliskII/src/iOS/BasiliskII/B2PrivateResourceURLs.example.h \
 Then edit `B2PrivateResourceURLs.h`:
 
 ```objc
-#define B2_PRIVATE_ROM_ZIP_URL @"https://example.com/private/rom.zip"
+#define B2_PRIVATE_ROM_ZIP_URL_68K @"https://example.com/private/quadra-rom.zip"
+#define B2_PRIVATE_ROM_ZIP_URL_PPC @"https://example.com/private/powermac-rom.zip"
 #define B2_PRIVATE_DISK_ZIP_URL @"https://example.com/private/system-disk.zip"
 ```
 
 `B2PrivateResourceURLs.h` is ignored by git and must stay private.
 
+Both ROMs and the disk image are downloaded at the first launch, so the app works offline afterwards. Leave the URL of the PowerPC ROM `nil` if you do not need the PowerPC core.
+
 Each ZIP archive must contain exactly one file: one ROM file or one disk image. ZIP archives with multiple files, folders, or encrypted entries are not supported. The ZIP file is inflated on-the-fly while being downloaded. **When the download finishes, the file is ready to use!**
 
 ## Repository background
 
-Basilisk II is an open source 68k Macintosh emulator originally written by Christian Bauer and contributors. SheepShaver is also included in this repository as part of the inherited macemu source tree.
+Basilisk II is an open source 68k Macintosh emulator originally written by Christian Bauer and contributors. SheepShaver, by the same author and contributors, is its PowerPC counterpart. This fork uses its emulator core; the rest of the SheepShaver source tree was removed and is still available in the Git history.
 
 This fork keeps that history but focuses on a practical iOS app experience.
 
 ## License
 
-Basilisk II is distributed under the GNU General Public License. See the license files in the original source tree for details.
+Basilisk II and SheepShaver are distributed under the GNU General Public License. See the license files in the original source tree for details.
