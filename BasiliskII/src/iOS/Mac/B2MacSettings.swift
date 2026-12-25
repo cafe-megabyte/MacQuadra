@@ -561,11 +561,12 @@ private struct GraphicsAndSoundSettings: View {
             case .screen:
                 preset = B2VideoSizePresetScreen
             case .fixed(let width, let height):
-                preset = nil
+                // Without a preset or size, the resolution would follow the window again
                 videoSize = NSStringFromSize(NSSize(width: width, height: height))
-            case .custom:
                 preset = nil
+            case .custom:
                 storeCustomSize()
+                preset = nil
             }
         }
     }

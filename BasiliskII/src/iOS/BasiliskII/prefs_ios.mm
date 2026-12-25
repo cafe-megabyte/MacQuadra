@@ -65,9 +65,7 @@ void PrefsInit(const char *vmdir, int &argc, char **&argv)
                                                  @"cpu": @4,
                                                  @"fpu": @YES,
                                                  @"ramsize": @(512 * 1024 * 1024),
-#if TARGET_OS_OSX
-                                                 @"videoSize": @"{1024, 768}",
-#else
+#if !TARGET_OS_OSX
                                                  @"trackpad": @([UIDevice currentDevice].userInterfaceIdiom != UIUserInterfaceIdiomPad),
 #endif
                                                  @"keyboardLayout": DefaultKeyboardLayoutName(),

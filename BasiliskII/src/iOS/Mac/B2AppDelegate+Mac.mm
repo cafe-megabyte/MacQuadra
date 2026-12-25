@@ -12,6 +12,7 @@
 #import "B2PrivateResources.h"
 #import "B2ScreenView.h"
 #import "MacQuadra-Swift.h"
+#import "NSUserDefaults+B2Accessors.h"
 
 #include "sysdeps.h"
 #include "adb.h"
@@ -34,6 +35,7 @@ static void (^fullScreenRestorationHandler)(void) = nil;
 // Not during the transitions to and from full screen, unlike the style mask of the window
 static BOOL inFullScreen = NO;
 static BOOL menuBarInUse = NO;
+static NSRect frameBeforeFullScreen;
 
 // Menu items lose their key equivalents while the emulated Mac receives the keyboard,
 // so that the menus never promise a shortcut that goes to Mac OS instead.
@@ -327,11 +329,7 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     NSString *fittedSize = [defaults stringForKey:B2FittedScreenSizeDefaultsKey];
     fittedScreenSize = fittedSize != nil ? NSSizeFromString(fittedSize) : CGSizeZero;
-    if (self.screenSizeFollowsWindow) {
-        [self unlockWindowSize];
-    } else if (fittedScreenSize.width > 0) {
-        [self lockWindowToAspectRatioOfSize:fittedScreenSize];
-    }
+    [self restoreWindowSizeLimits];
 
     [sharedScreenView addObserver:self forKeyPath:@"screenSize" options:0 context:B2ScreenSizeContext];
     [defaults addObserver:self forKeyPath:B2VideoSizePresetDefaultsKey options:0 context:B2VideoSizePresetContext];
@@ -356,7 +354,7 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 }
 
 - (BOOL)screenSizeFollowsWindow {
-    return [[[NSUserDefaults standardUserDefaults] stringForKey:B2VideoSizePresetDefaultsKey] isEqualToString:B2VideoSizePresetScreen];
+    return [[[NSUserDefaults standardUserDefaults] b2VideoSizePreset] isEqualToString:B2VideoSizePresetScreen];
 }
 
 - (BOOL)isFullScreen {
@@ -405,6 +403,20 @@ static NSMapTable<NSMenuItem *, NSString *> *menuShortcuts = nil;
 - (void)lockWindowToAspectRatioOfSize:(CGSize)size {
     self.window.contentAspectRatio = size;
     self.window.contentMinSize = NSMakeSize(size.width / 4.0, size.height / 4.0);
+}
+
+// In full screen mode, the window must be free to fill the whole screen.
+- (void)removeWindowSizeLimits {
+    self.window.contentResizeIncrements = NSMakeSize(1.0, 1.0);     // also removes the fixed aspect ratio
+    self.window.contentMinSize = NSZeroSize;
+}
+
+- (void)restoreWindowSizeLimits {
+    if (self.screenSizeFollowsWindow) {
+        [self unlockWindowSize];
+    } else if (fittedScreenSize.width > 0) {
+        [self lockWindowToAspectRatioOfSize:fittedScreenSize];
+    }
 }
 
 // With a fixed resolution, the window follows the emulated screen and keeps the zoom factor the user has
@@ -506,7 +518,14 @@ static const NSApplicationPresentationOptions B2LockedPresentationOptions = NSAp
 }
 
 - (NSApplicationPresentationOptions)window:(NSWindow *)window willUseFullScreenPresentationOptions:(NSApplicationPresentationOptions)proposedOptions {
-    return B2LockedPresentationOptions;
+    // If the displays do not have separate spaces, AppKit combines these options with those of the application
+    // as long as the window is in full screen mode. A menu bar hidden here could never be made available again.
+    return B2AccessiblePresentationOptions;
+}
+
+- (void)windowWillEnterFullScreen:(NSNotification *)notification {
+    frameBeforeFullScreen = self.window.frame;
+    [self removeWindowSizeLimits];
 }
 
 - (void)windowDidEnterFullScreen:(NSNotification *)notification {
@@ -517,6 +536,7 @@ static const NSApplicationPresentationOptions B2LockedPresentationOptions = NSAp
 }
 
 - (void)windowDidFailToEnterFullScreen:(NSWindow *)window {
+    [self restoreWindowSizeLimits];
     [self finishFullScreenRestoration];
 }
 
@@ -532,6 +552,9 @@ static const NSApplicationPresentationOptions B2LockedPresentationOptions = NSAp
 
 - (void)windowDidExitFullScreen:(NSNotification *)notification {
     [[NSUserDefaults standardUserDefaults] setBool:NO forKey:B2FullScreenDefaultsKey];
+    // AppKit may return to an older frame, from before the window was fitted to the resolution
+    [self.window setFrame:[self frame:frameBeforeFullScreen movedOntoScreen:self.window.screen] display:YES];
+    [self restoreWindowSizeLimits];
     [self updateWindowSizing];
 }
 

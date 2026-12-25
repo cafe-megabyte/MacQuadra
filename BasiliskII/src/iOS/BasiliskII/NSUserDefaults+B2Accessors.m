@@ -29,13 +29,14 @@
         return nil;
     }
 
+    // Without a choice, the resolution adapts to the device or window.
 #if TARGET_OS_OSX
-    return nil;
+    preset = B2VideoSizePresetScreen;
 #else
     preset = [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad ? B2VideoSizePresetStandard : B2VideoSizePresetStandardLandscape;
+#endif
     [self setObject:preset forKey:B2VideoSizePresetDefaultsKey];
     return preset;
-#endif
 }
 
 @end
