@@ -16,6 +16,9 @@
 // pointer location or button state, and "tap to click" presses and releases faster than that.
 static const NSTimeInterval MouseSettleTime = 2.0 / 60.0;
 
+// How long after the pointer was moved to the center events may still have its old location
+static const NSTimeInterval PointerSettleTime = 0.02;
+
 struct B2MouseAction {
     enum { move, moveBy, press, release } type;
     int x, y;       // move, moveBy
@@ -43,6 +46,7 @@ static const CGFloat MaxVideoWidth = 4088;
     NSPoint pointerLocation;        // where the last event has left the invisible macOS pointer
     NSPoint centeredFromLocation;   // where it was before it was moved back to the center
     BOOL pointerCentered;           // events from before that may still arrive
+    NSTimeInterval pointerCenteredTime;
     CGFloat mouseRestX, mouseRestY; // movement of less than an emulated pixel
 }
 
@@ -194,11 +198,16 @@ static const CGFloat MaxVideoWidth = 4088;
         return;
     }
     _mouseCaptured = mouseCaptured;
+    // The cursor rectangle is not enough: AppKit does not always notice that the pointer is inside of it,
+    // for example when the pointer was moved by the app or the window has just entered full screen mode.
     if (mouseCaptured) {
+        [NSCursor hide];
         mouseRestX = mouseRestY = 0.0;
         pointerCentered = NO;
         pointerLocation = [self convertPoint:self.window.mouseLocationOutsideOfEventStream fromView:nil];
         [self keepPointerInside];
+    } else {
+        [NSCursor unhide];
     }
 }
 
@@ -215,6 +224,7 @@ static const CGFloat MaxVideoWidth = 4088;
     NSPoint screenLocation = [self.window convertPointToScreen:[self convertPoint:pointerLocation toView:nil]];
     CGWarpMouseCursorPosition(CGPointMake(screenLocation.x, NSMaxY(NSScreen.screens.firstObject.frame) - screenLocation.y));
     CGAssociateMouseAndMouseCursorPosition(true);   // or macOS would ignore the mouse for a moment
+    pointerCenteredTime = NSProcessInfo.processInfo.systemUptime;
 }
 
 - (void)forwardMouseMovement:(NSEvent *)event inVideoFrame:(CGRect)videoFrame {
@@ -222,7 +232,10 @@ static const CGFloat MaxVideoWidth = 4088;
     NSPoint origin = pointerLocation;
     if (pointerCentered) {
         CGFloat distance = hypot(location.x - pointerLocation.x, location.y - pointerLocation.y);
-        if (hypot(location.x - centeredFromLocation.x, location.y - centeredFromLocation.y) < distance) {
+        // A fast movement can also bring the pointer back near its old location, but not in such a short time.
+        // Mistaking that for an old event would leave the pointer to itself until it is stuck at an edge.
+        if (event.timestamp < pointerCenteredTime + PointerSettleTime
+            && hypot(location.x - centeredFromLocation.x, location.y - centeredFromLocation.y) < distance) {
             // This event is from before the pointer was moved to the center
             origin = centeredFromLocation;
             centeredFromLocation = location;
@@ -255,6 +268,9 @@ static const CGFloat MaxVideoWidth = 4088;
         return;
     }
     NSPoint location = [self convertPoint:event.locationInWindow fromView:nil];
+    if ((self.window.styleMask & NSWindowStyleMaskFullScreen) != 0 && NSPointInRect(location, videoFrame)) {
+        [hiddenCursor set];     // see setMouseCaptured:
+    }
     CGFloat x = (location.x - videoFrame.origin.x) * _screenSize.width / videoFrame.size.width;
     CGFloat y = (CGRectGetMaxY(videoFrame) - location.y) * _screenSize.height / videoFrame.size.height;
     [self addMouseAction:{B2MouseAction::move, (int)MAX(0, MIN(x, _screenSize.width - 1)), (int)MAX(0, MIN(y, _screenSize.height - 1)), 0}];
