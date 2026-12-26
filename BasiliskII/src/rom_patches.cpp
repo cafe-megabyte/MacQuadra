@@ -48,6 +48,10 @@
 uint32 UniversalInfo;		// ROM offset of UniversalInfo
 uint32 PutScrapPatch = 0;	// Mac address of PutScrap() patch
 uint32 GetScrapPatch = 0;	// Mac address of GetScrap() patch
+#ifdef B2_IOS
+static uint32 clip_patch_space = 0;	// Mac address of the patches installed by InstallClipPatches()
+static bool clip_patches_installed = false;
+#endif
 uint32 ROMBreakpoint = 0;	// ROM offset of breakpoint (0 = disabled, 0x2310 = CritError)
 bool PrintROMInfo = false;	// Flag: print ROM information in PatchROM()
 bool PatchHWBases = true;	// Flag: patch hardware base addresses
@@ -703,6 +707,52 @@ static const uint8 adbop_patch[] = {	// Call ADBOp() completion procedure
 };
 
 
+#ifdef B2_IOS
+/*
+ *  Install patches of ZeroScrap() and TextEdit for clipboard data exchange. Called when the first system
+ *  extension is loaded: the System file has then installed its own patches of TextEdit, which jump to
+ *  fixed ROM addresses, so earlier patches would never be called.
+ */
+
+void InstallClipPatches(void)
+{
+	if (clip_patch_space == 0 || clip_patches_installed)
+		return;
+	clip_patches_installed = true;
+
+	static const uint16 traps[] = {0xa9fc, 0xa9db, 0xa83d, 0xa9d5, 0xa9d6};	// ZeroScrap(), TEPaste(), TEDispatch(), TECopy(), TECut()
+	uint16 *wp = (uint16 *)Mac2HostAddr(clip_patch_space);
+	for (uint16 trap : traps) {
+		M68kRegisters r;
+		r.d[0] = trap;
+		Execute68kTrap(0xa746, &r);				// GetToolTrapAddress()
+		uint32 routine = r.a[0];
+		uint32 patch = ROMBaseMac + (uint32)((uint8 *)wp - ROMBaseHost);
+
+		if (trap == 0xa9d5 || trap == 0xa9d6) {	// TECopy(), TECut(): get the text afterwards
+			*wp++ = htons(0x2f2f);				// move.l	4(sp),-(sp)
+			*wp++ = htons(4);
+			*wp++ = htons(M68K_JSR);
+			*wp++ = htons(routine >> 16);
+			*wp++ = htons(routine & 0xffff);
+			*wp++ = htons(M68K_EMUL_OP_TE_COPIED);
+			*wp++ = htons(0x2e9f);				// move.l	(sp)+,(sp)
+			*wp++ = htons(M68K_RTS);
+		} else {
+			*wp++ = htons(trap == 0xa9fc ? M68K_EMUL_OP_ZERO_SCRAP : trap == 0xa9db ? M68K_EMUL_OP_TE_PASTE : M68K_EMUL_OP_TE_DISPATCH);
+			*wp++ = htons(M68K_JMP);
+			*wp++ = htons(routine >> 16);
+			*wp++ = htons(routine & 0xffff);
+		}
+
+		r.d[0] = trap;
+		r.a[0] = patch;
+		Execute68kTrap(0xa647, &r);				// SetToolTrapAddress()
+	}
+}
+#endif
+
+
 /*
  *  Install .Sony, disk and CD-ROM drivers
  */
@@ -711,6 +761,9 @@ void InstallDrivers(uint32 pb)
 {
 	D(bug("InstallDrivers, pb %08x\n", pb));
 	M68kRegisters r;
+#ifdef B2_IOS
+	clip_patches_installed = false;
+#endif
 
 	// Install Microseconds() replacement routine
 	r.a[0] = ROMBaseMac + microseconds_offset;
@@ -1809,6 +1862,11 @@ static bool patch_rom_32(void)
 	*wp++ = htons(M68K_JMP);
 	*wp++ = htons(base >> 16);
 	*wp = htons(base & 0xffff);
+
+#ifdef B2_IOS
+	// Space for the patches that are installed by InstallClipPatches()
+	clip_patch_space = ROMBaseMac + sony_offset + 0xd20;
+#endif
 
 	// Look for double PACK 4 resources
 	if ((base = find_rom_resource(FOURCC('P','A','C','K'), 4)) == 0) return false;

@@ -28,4 +28,8 @@ extern void ZeroScrap();
 extern void PutScrap(uint32 type, void *scrap, int32 length);
 extern void GetScrap(void **handle, uint32 type, int32 offset);
 
+// TextEdit has a scrap of its own (only in the iOS and Mac apps)
+extern void TextEditPaste(uint32 te_handle);
+extern void TextEditCopied(void);
+
 #endif

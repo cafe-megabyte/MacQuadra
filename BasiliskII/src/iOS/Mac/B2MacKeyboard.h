@@ -26,6 +26,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Before macOS 27.3 this also showed a prompt.
 + (void)requestSystemShortcutsPermission;
 
+/// Presses and releases a key together with Command, even while not active.
+- (void)pressCommandWithKey:(unsigned short)keyCode;
+
 /// Returns YES if the event was consumed.
 - (BOOL)handleEvent:(NSEvent *)event;
 

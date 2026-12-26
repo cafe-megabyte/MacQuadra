@@ -127,6 +127,13 @@ static CGEventRef HandleTapEvent(CGEventTapProxy proxy, CGEventType type, CGEven
     }
 }
 
+- (void)pressCommandWithKey:(unsigned short)keyCode {
+    B2ActiveCore->keyDown(kVK_Command);
+    B2ActiveCore->keyDown(ADBKeyCodeForVirtualKey(keyCode));
+    B2ActiveCore->keyUp(ADBKeyCodeForVirtualKey(keyCode));
+    B2ActiveCore->keyUp(kVK_Command);
+}
+
 #pragma mark - Events
 
 - (BOOL)handleEvent:(NSEvent *)event {

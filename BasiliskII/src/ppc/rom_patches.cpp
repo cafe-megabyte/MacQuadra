@@ -64,6 +64,7 @@ const uint32 ZERO_SCRAP_PATCH_SPACE = 0x2fcf80;
 const uint32 PUT_SCRAP_PATCH_SPACE = 0x2fcfc0;
 const uint32 GET_SCRAP_PATCH_SPACE = 0x2fd100;
 const uint32 ADDR_MAP_PATCH_SPACE = 0x2fd140;
+const uint32 TEXT_EDIT_PATCH_SPACE = 0x2fd240;
 
 // Global variables
 int ROMType;				// ROM type
@@ -704,6 +705,8 @@ bool PatchROM(void)
 	if (!check_rom_patch_space(GET_SCRAP_PATCH_SPACE, 0x40))
 		return false;
 	if (!check_rom_patch_space(ADDR_MAP_PATCH_SPACE - 10 * 4, 0x100))
+		return false;
+	if (!check_rom_patch_space(TEXT_EDIT_PATCH_SPACE, 0x40))
 		return false;
 
 	// Apply patches
@@ -2311,6 +2314,30 @@ static bool patch_68k(void)
 	*wp++ = htons((ROMBase + get_scrap) & 0xffff);
 	base = ROMBase + ReadMacInt32(ROMBase + 0x22);
 	WriteMacInt32(base + 4 * (0xa9fd & 0x3ff), GET_SCRAP_PATCH_SPACE);
+
+	// Patch TextEdit for clipboard exchange with host OS, because it has a scrap of its own
+	static const uint16 text_edit_traps[] = {0xa9db, 0xa83d, 0xa9d5, 0xa9d6};	// TEPaste(), TEDispatch(), TECopy(), TECut()
+	wp = (uint16 *)(ROMBaseHost + TEXT_EDIT_PATCH_SPACE);
+	for (uint16 trap : text_edit_traps) {
+		uint32 patch = (uint32)((uint8 *)wp - ROMBaseHost);
+		uint32 routine = ROMBase + find_rom_trap(trap);
+		if (trap == 0xa9d5 || trap == 0xa9d6) {	// TECopy(), TECut(): get the text afterwards
+			*wp++ = htons(0x2f2f);				// move.l	4(sp),-(sp)
+			*wp++ = htons(4);
+			*wp++ = htons(M68K_JSR);
+			*wp++ = htons(routine >> 16);
+			*wp++ = htons(routine & 0xffff);
+			*wp++ = htons(M68K_EMUL_OP_TE_COPIED);
+			*wp++ = htons(0x2e9f);				// move.l	(sp)+,(sp)
+			*wp++ = htons(M68K_RTS);
+		} else {
+			*wp++ = htons(trap == 0xa9db ? M68K_EMUL_OP_TE_PASTE : M68K_EMUL_OP_TE_DISPATCH);
+			*wp++ = htons(M68K_JMP);
+			*wp++ = htons(routine >> 16);
+			*wp++ = htons(routine & 0xffff);
+		}
+		WriteMacInt32(base + 4 * (trap & 0x3ff), patch);
+	}
 
 	// Patch SynchIdleTime()
 	if (PrefsFindBool("idlewait")) {

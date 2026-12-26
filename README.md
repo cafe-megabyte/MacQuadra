@@ -19,6 +19,7 @@ Code changes are made fully by AI.
 - **Snaptshot:** Before a disk image is used for the first time, a copy is made automatically to preserve its initial state. Drive settings include a restore option. Copies are made strictly using APFS copy-on-write to minimize/nullify storage footprint.
 - **Choose any folder** for File Sharing with iOS
 - Calculate correct volume info for File Sharing (shown as used / free space in the emulated Finder)
+- **Copy and paste text** between the emulated Mac and iOS or macOS, without additional software in Mac OS
 - Improved interactive custom screen sizing with different preset-options
 - **Dynamic screen sizes that are re-calculated on emulator start**
 - Improved interactive screen size editor with calculated presets and manual input
@@ -45,6 +46,16 @@ Choose the *Emulator Core* under *Memory & Misc* in the settings. The change app
 - The PowerPC core needs Open Transport in Mac OS for network access.
 
 The PowerPC core is in `BasiliskII/src/ppc`, its connection to the apps in `BasiliskII/src/iOS/PPC`. The target `ppc_core` builds it as a static library that exports only its interface (`B2EmulatorCore.h`), because both cores use the same names for many functions.
+
+### Clipboard
+
+Copy and paste text as usual, with the keys or the *Edit* menu.
+
+- Text that is copied in Mac OS is on the clipboard of iOS or macOS immediately.
+- The other way, Mac OS gets the text when you paste or switch to another program. The system may ask whether MacQuadra may read the clipboard.
+- Only text is exchanged, without fonts and styles. Characters that Mac OS Roman does not have are replaced. Pictures and other contents copied in Mac OS stay there.
+- Many programs, such as the Note Pad, cannot paste more than about 32,000 characters at once.
+- Programs that manage a clipboard of their own may need a switch to another program and back.
 
 ### Mac app
 

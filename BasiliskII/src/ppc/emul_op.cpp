@@ -246,6 +246,19 @@ void EmulOp(M68kRegisters *r, uint32 pc, int selector)
 			GetScrap((void **)Mac2HostAddr(ReadMacInt32(r->a[7] + 4)), ReadMacInt32(r->a[7] + 8), ReadMacInt32(r->a[7] + 12));
 			break;
 
+		case OP_TE_PASTE:			// TEPaste() patch
+			TextEditPaste(ReadMacInt32(r->a[7] + 4));
+			break;
+
+		case OP_TE_DISPATCH:		// TEDispatch() patch
+			if (ReadMacInt16(r->a[7] + 4) == 0)	// TEStylePaste()
+				TextEditPaste(ReadMacInt32(r->a[7] + 6));
+			break;
+
+		case OP_TE_COPIED:			// TECopy() and TECut() patch
+			TextEditCopied();
+			break;
+
 		case OP_DEBUG_STR:			// DebugStr() shows warning message
 			if (PrefsFindBool("nogui")) {
 				uint8 *pstr = Mac2HostAddr(ReadMacInt32(r->a[7] + 4));

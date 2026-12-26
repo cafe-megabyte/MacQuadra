@@ -14,6 +14,8 @@
 #import "MacQuadra-Swift.h"
 #import "NSUserDefaults+B2Accessors.h"
 
+#import <Carbon/Carbon.h>
+
 #include "sysdeps.h"
 #include "adb.h"
 
@@ -587,6 +589,24 @@ static const NSApplicationPresentationOptions B2LockedPresentationOptions = NSAp
     [[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:self.fileSharingPath isDirectory:YES]];
 }
 
+// The emulated Mac has the same commands. Text fields handle them before they get here.
+
+- (IBAction)cut:(id)sender {
+    [keyboard pressCommandWithKey:kVK_ANSI_X];
+}
+
+- (IBAction)copy:(id)sender {
+    [keyboard pressCommandWithKey:kVK_ANSI_C];
+}
+
+- (IBAction)paste:(id)sender {
+    [keyboard pressCommandWithKey:kVK_ANSI_V];
+}
+
+- (IBAction)selectAll:(id)sender {
+    [keyboard pressCommandWithKey:kVK_ANSI_A];
+}
+
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
     if (item.action == @selector(restartEmulator:)) {
         item.title = self.emulatorRunning ? L(@"mac.menu.emulator.restart") : L(@"mac.menu.emulator.start");
@@ -598,6 +618,8 @@ static const NSApplicationPresentationOptions B2LockedPresentationOptions = NSAp
         item.state = [[NSUserDefaults standardUserDefaults] boolForKey:B2CaptureMouseDefaultsKey] ? NSControlStateValueOn : NSControlStateValueOff;
     } else if (item.action == @selector(showActualSize:) || item.action == @selector(showDoubleSize:)) {
         return !self.isFullScreen && sharedScreenView.screenSize.width > 0;
+    } else if (item.action == @selector(cut:) || item.action == @selector(copy:) || item.action == @selector(paste:) || item.action == @selector(selectAll:)) {
+        return self.emulatorRunning && self.window.keyWindow && self.window.attachedSheet == nil;
     }
     return YES;
 }
@@ -637,7 +659,7 @@ static const NSApplicationPresentationOptions B2LockedPresentationOptions = NSAp
     [menu addItem:[NSMenuItem separatorItem]];
     [self addItemTo:menu title:L(@"mac.menu.file.close") action:@selector(performClose:) key:@"w"];
 
-    // For the text fields in the settings
+    // For the emulated Mac and the text fields in the settings
     menu = [self addMenuWithTitle:L(@"mac.menu.edit")];
     [self addItemTo:menu title:L(@"mac.menu.edit.undo") action:NSSelectorFromString(@"undo:") key:@"z"];
     [self addItemTo:menu title:L(@"mac.menu.edit.redo") action:NSSelectorFromString(@"redo:") key:@"Z"];

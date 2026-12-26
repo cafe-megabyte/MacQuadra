@@ -50,6 +50,9 @@ extern bool PrintROMInfo;
 extern bool CheckROM(void);
 extern bool PatchROM(void);
 extern void InstallDrivers(uint32 pb);
+#ifdef B2_IOS
+extern void InstallClipPatches(void);
+#endif
 extern void InstallSERD(void);
 extern void PatchAfterStartup(void);
 

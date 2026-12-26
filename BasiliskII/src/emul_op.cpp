@@ -539,6 +539,25 @@ void EmulOp(uint16 opcode, M68kRegisters *r)
 			break;
 		}
 
+#ifdef B2_IOS
+		case M68K_EMUL_OP_ZERO_SCRAP:		// ZeroScrap() patch
+			ZeroScrap();
+			break;
+
+		case M68K_EMUL_OP_TE_PASTE:			// TEPaste() patch
+			TextEditPaste(ReadMacInt32(r->a[7] + 4));
+			break;
+
+		case M68K_EMUL_OP_TE_DISPATCH:		// TEDispatch() patch
+			if (ReadMacInt16(r->a[7] + 4) == 0)	// TEStylePaste()
+				TextEditPaste(ReadMacInt32(r->a[7] + 6));
+			break;
+
+		case M68K_EMUL_OP_TE_COPIED:		// TECopy() and TECut() patch
+			TextEditCopied();
+			break;
+#endif
+
 		case M68K_EMUL_OP_CHECKLOAD: {		// vCheckLoad() patch (resource loader)
 			uint32 type = r->d[1];
 			int16 id = ReadMacInt16(r->a[2]);
@@ -550,6 +569,10 @@ void EmulOp(uint16 opcode, M68kRegisters *r)
 			uint8 *p = Mac2HostAddr(adr);
 			uint32 size = ReadMacInt32(adr - 8) & 0xffffff;
 			CheckLoad(type, id, p, size);
+#ifdef B2_IOS
+			if (type == FOURCC('I','N','I','T'))
+				InstallClipPatches();
+#endif
 			break;
 		}
 
